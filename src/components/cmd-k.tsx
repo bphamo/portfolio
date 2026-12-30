@@ -1,118 +1,135 @@
 "use client";
-import {
-  useState,
-  useEffect,
-  useRef,
-  useMemo,
-  KeyboardEvent,
-} from "react";
-import { config } from "@/config";
 
-interface CmdItem {
-  t: string;
-  k: string;
-  a: () => void;
+import { useEffect, useRef, useState } from "react";
+import { useRunAction } from "@/hooks/use-run-action";
+import { filterCommands, type Command } from "@/lib/actions";
+
+const DIALOG_ID = "command-palette";
+const LIST_ID = "command-list";
+const optionId = (index: number) => `command-${index}`;
+
+function getDialog() {
+  return document.getElementById(DIALOG_ID) as HTMLDialogElement | null;
 }
 
-const THEMES = ["paper", "dark", "terminal"] as const;
+export function openPalette() {
+  getDialog()?.showModal();
+  // A hidden list can't scroll, so this can't happen on close.
+  document.getElementById(LIST_ID)?.scrollTo({ top: 0 });
+}
 
-export default function CmdK({
-  open,
-  onClose,
-}: {
-  open: boolean;
-  onClose: () => void;
-}) {
-  const [q, setQ] = useState("");
-  const [sel, setSel] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const items = useMemo<CmdItem[]>(
-    () => [
-      { t: "Go to about",    k: "g a", a: () => { location.hash = "#about"; } },
-      { t: "Go to work",     k: "g w", a: () => { location.hash = "#work"; } },
-      { t: "Go to stack",    k: "g s", a: () => { location.hash = "#stack"; } },
-      { t: "Go to reading",  k: "g r", a: () => { location.hash = "#reading"; } },
-      { t: "Go to contact",  k: "g c", a: () => { location.hash = "#contact"; } },
-      { t: "Email Brian",    k: "e",   a: () => { window.location.href = `mailto:${config.contactEmail}`; } },
-      { t: "Open GitHub",    k: "h",   a: () => { window.open(config.social.github.url, "_blank"); } },
-      { t: "Open LinkedIn",  k: "l",   a: () => { window.open(config.social.linkedin.url, "_blank"); } },
-      { t: "Open Resume",    k: "v",   a: () => { window.open(config.hero.resume ?? "#", "_blank"); } },
-      { t: "Copy email",     k: "y",   a: () => { navigator.clipboard.writeText(config.contactEmail); } },
-      {
-        t: "Toggle theme", k: "t",
-        a: () => {
-          const cur = document.documentElement.getAttribute("data-theme") ?? "dark";
-          const next = THEMES[(THEMES.indexOf(cur as typeof THEMES[number]) + 1) % THEMES.length];
-          document.documentElement.setAttribute("data-theme", next);
-        },
-      },
-    ],
-    []
-  );
-
-  const filtered = items.filter((i) =>
-    i.t.toLowerCase().includes(q.toLowerCase())
-  );
+export default function CommandPalette() {
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(0);
+  const listRef = useRef<HTMLUListElement>(null);
+  const runAction = useRunAction();
+  const results = filterCommands(query);
 
   useEffect(() => {
-    if (open) {
-      setQ("");
-      setSel(0);
-      setTimeout(() => inputRef.current?.focus(), 30);
-    }
-  }, [open]);
+    const toggle = (event: KeyboardEvent) => {
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      const dialog = getDialog();
+      if (dialog?.open) dialog.close();
+      else openPalette();
+    };
+    window.addEventListener("keydown", toggle);
+    return () => window.removeEventListener("keydown", toggle);
+  }, []);
 
-  useEffect(() => { setSel(0); }, [q]);
+  const run = (command: Command) => {
+    getDialog()?.close();
+    runAction(command.action);
+  };
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") { onClose(); }
-    else if (e.key === "ArrowDown") { e.preventDefault(); setSel((s) => Math.min(filtered.length - 1, s + 1)); }
-    else if (e.key === "ArrowUp")   { e.preventDefault(); setSel((s) => Math.max(0, s - 1)); }
-    else if (e.key === "Enter") {
-      e.preventDefault();
-      if (filtered[sel]) { filtered[sel].a(); onClose(); }
+  const search = (text: string) => {
+    setQuery(text);
+    setSelected(0);
+    listRef.current?.scrollTo({ top: 0 });
+  };
+
+  const select = (index: number) => {
+    setSelected(index);
+    listRef.current?.children[index]?.scrollIntoView({ block: "nearest" });
+  };
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    // While an input method is composing, these keys belong to it. Safari
+    // reports the confirming Enter only through key code 229.
+    const { isComposing, keyCode } = event.nativeEvent;
+    if (results.length === 0 || isComposing || keyCode === 229) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      select((selected + 1) % results.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      select((selected - 1 + results.length) % results.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      run(results[selected]);
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div className="ck-backdrop" onClick={onClose}>
-      <div className="ck" onClick={(e) => e.stopPropagation()}>
+    <dialog
+      id={DIALOG_ID}
+      aria-label="Menu"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+      onClose={() => search("")}
+      className="palette mx-auto mt-[12dvh] w-[min(36rem,calc(100vw-1.5rem))] border border-edge bg-bg text-fg"
+    >
+      <div className="flex items-center border-b border-line">
         <input
-          ref={inputRef}
-          className="ck-input"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={onKey}
-          placeholder="search commands…"
+          type="text"
+          role="combobox"
+          aria-label="Search commands"
+          aria-autocomplete="list"
+          aria-expanded="true"
+          aria-controls={LIST_ID}
+          aria-activedescendant={results.length > 0 ? optionId(selected) : undefined}
+          className="h-14 min-w-0 flex-1 bg-transparent px-5 font-mono text-base outline-none placeholder:text-dim"
+          placeholder="try contact, resume or paper"
+          autoComplete="off"
+          spellCheck={false}
+          value={query}
+          onChange={(event) => search(event.target.value)}
+          onKeyDown={onKeyDown}
         />
-        <div className="ck-list">
-          {filtered.length === 0 ? (
-            <div style={{ padding: "14px 20px", color: "var(--dim)", fontSize: 13 }}>
-              no results
-            </div>
-          ) : (
-            filtered.map((it, i) => (
-              <div
-                key={i}
-                className={`ck-item${i === sel ? " sel" : ""}`}
-                onMouseEnter={() => setSel(i)}
-                onClick={() => { it.a(); onClose(); }}
-              >
-                <span>{it.t}</span>
-                <span className="k">{it.k}</span>
-              </div>
-            ))
-          )}
-        </div>
-        <div className="ck-foot">
-          <span>↑↓ navigate</span>
-          <span>↵ select</span>
-          <span>esc close</span>
-        </div>
+        <button
+          type="button"
+          className="h-14 px-5 font-mono text-sm text-dim hover:text-fg"
+          onClick={() => getDialog()?.close()}
+        >
+          close
+        </button>
       </div>
-    </div>
+      <ul
+        ref={listRef}
+        id={LIST_ID}
+        role="listbox"
+        aria-label="Commands"
+        className="max-h-[min(26rem,60dvh)] overflow-y-auto overscroll-contain py-2"
+      >
+        {results.map((command, index) => (
+          <li
+            key={command.label}
+            id={optionId(index)}
+            role="option"
+            aria-selected={index === selected}
+            onPointerMove={() => setSelected(index)}
+            onClick={() => run(command)}
+            className="flex min-h-11 cursor-pointer items-center justify-between gap-4 px-5 aria-selected:bg-accent aria-selected:text-on-accent"
+          >
+            {command.label}
+            <span className="font-mono text-sm">{command.group}</span>
+          </li>
+        ))}
+      </ul>
+      <p role="status" className="px-5 pb-4 text-dim empty:hidden">
+        {results.length === 0 ? `Nothing matches "${query}".` : ""}
+      </p>
+    </dialog>
   );
 }

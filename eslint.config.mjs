@@ -1,34 +1,32 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTypescript from "eslint-config-next/typescript";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
-
-const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
-  {
-    rules: {
-      // Disable all rules by default
-      "no-unused-vars": "off",
-      "no-console": "off",
-      "no-debugger": "off",
-      "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-unused-vars": "off",
-      "@typescript-eslint/explicit-module-boundary-types": "off",
-      "@typescript-eslint/no-non-null-assertion": "off",
-      "@typescript-eslint/ban-ts-comment": "off",
-      "@typescript-eslint/no-empty-function": "off",
-      "react-hooks/rules-of-hooks": "off",
-      "react-hooks/exhaustive-deps": "off",
-      "react/prop-types": "off",
-      "react/display-name": "off",
-    },
-  },
+// Components from the previous design. Nothing imports them.
+const unusedLegacy = [
+  "src/components/analytics-provider.tsx",
+  "src/components/education.tsx",
+  "src/components/experience.tsx",
+  "src/components/gallery.tsx",
+  "src/components/navbar/**",
+  "src/components/tech-stack.tsx",
+  "src/components/ui/animated-group.tsx",
+  "src/components/ui/text-effect.tsx",
+  "src/providers/theme-context.tsx",
 ];
 
-export default eslintConfig;
+export default defineConfig([
+  ...nextVitals,
+  ...nextTypescript,
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
+    ".agents/**",
+    ".claude/**",
+    ...unusedLegacy,
+  ]),
+]);

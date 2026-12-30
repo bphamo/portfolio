@@ -1,38 +1,38 @@
-# Kino Porfolio
+# Brian Pham's portfolio
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FNeel738%2Fkino-portfolio)
+Live at [dinhnguyenpham.vercel.app](https://dinhnguyenpham.vercel.app). Built with Next.js, React and Tailwind CSS, from the [kino-portfolio](https://github.com/Neel738/kino-portfolio) template.
 
-## Getting Started
+## Run it
 
-First, run the development server:
+Needs Node 24. Versions 22.13 and up, and 26 and up, also work.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Change the content
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Your work history, skills, links and contact cards live in [`src/config/index.tsx`](src/config/index.tsx). Headings and section introductions are in the component for that section, in `src/components`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Give a project a `slug` and it gets its own page at `/work/<slug>`. Without one, it is only listed on the home page and `/simple`.
+- `metrics` are the large figures on a project page. Each number must also appear in that project's bullets, or a test fails.
+- A job shows up through its `projects`, so give each job at least one.
+- `stackGroups` lists the tech section. Each entry must match a tag on at least one project.
 
-## Learn More
+## Structure
 
-To learn more about Next.js, take a look at the following resources:
+| Path | What it is |
+| --- | --- |
+| `src/app/(main)` | Home page and project pages |
+| `src/app/(simple)` | `/simple`, a plain version that prints well |
+| `src/app/globals.css` | Colours for the three themes, type and shared styles |
+| `src/lib` | Logic without UI: commands, theme, consent, work history |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Check it
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run check
+```
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This runs lint, type checks, unit tests, a vulnerability scan, a build, and browser tests that include accessibility checks in every theme. CI runs the same steps on each pull request. The browser tests use your installed Chrome.

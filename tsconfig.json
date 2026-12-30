@@ -31,9 +31,9 @@
   "include": [
     "next-env.d.ts",
     "**/*.ts",
+    "**/*.mts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "src/components/navbar/links.tx",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [

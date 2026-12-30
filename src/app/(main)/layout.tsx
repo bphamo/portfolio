@@ -1,40 +1,23 @@
-import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
-import { ScrollToHash } from "@/components/scroll-to-hash";
-import AnalyticsConsent from "@/components/analytics-consent";
-import AnalyticsProvider from "@/components/analytics-provider";
-import { config } from "@/config";
-import "../globals.css";
+import CommandPalette from "@/components/cmd-k";
+import SectionLink from "@/components/section-link";
+import SiteFooter from "@/components/site-footer";
+import Topbar from "@/components/topbar";
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "700"],
-  variable: "--font-jetbrains",
-  display: "swap",
-});
-
-export const metadata: Metadata = {
-  title: `${config.name} | Full Stack Engineer`,
-  description:
-    "Full-stack engineer with a background in govtech and healthcare. 5 years building digital public services across the BC government.",
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function MainLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      className={jetbrainsMono.variable}
-      suppressHydrationWarning
-    >
-      <body>
-        <ScrollToHash />
+    <>
+      <SectionLink
+        href="#main"
+        className="btn btn-accent fixed top-2 left-2 z-50 -translate-y-20 focus:translate-y-0"
+      >
+        Skip to content
+      </SectionLink>
+      <Topbar />
+      <main id="main" tabIndex={-1} className="outline-none">
         {children}
-        <AnalyticsConsent />
-        <AnalyticsProvider />
-      </body>
-    </html>
+      </main>
+      <SiteFooter />
+      <CommandPalette />
+    </>
   );
 }

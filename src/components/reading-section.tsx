@@ -1,33 +1,23 @@
+import Section from "@/components/section";
 import { config } from "@/config";
 
 export default function ReadingSection() {
-  const { items } = config.reading;
-  const total = String(items.length).padStart(2, "0");
+  const { items, title, subtitle } = config.reading;
 
   return (
-    <section className="sec" id="reading">
-      <div className="wrap">
-        <h2 className="rv">
-          <span className="num">05 /</span>currently reading
-        </h2>
-        <p className="lead rv">{config.reading.subtitle}</p>
-
-        <div className="read-grid">
-          {items.map((r, i) => (
-            <div key={i} className="read-item rv">
-              <div className="read-meta">
-                <span>{r.tag}</span>
-                <span>
-                  {String(i + 1).padStart(2, "0")} / {total}
-                </span>
-              </div>
-              <h4>{r.title}</h4>
-              <p style={{ marginBottom: 8 }}>by {r.by}</p>
-              <p>{r.note}</p>
+    <Section id="reading" index="04" title={title} lead={subtitle}>
+      <ul className="divide-y divide-line border-y border-line">
+        {items.map((item) => (
+          <li key={item.title} className="grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[7rem_minmax(0,1fr)]">
+            <p className="font-mono text-sm text-dim sm:pt-1">{item.tag.toLowerCase()}</p>
+            <div>
+              <h3 className="text-lg font-bold">{item.title}</h3>
+              <p className="text-dim">{item.by}</p>
+              <p className="mt-2 max-w-[58ch]">{item.note}</p>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

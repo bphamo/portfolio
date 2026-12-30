@@ -1,97 +1,108 @@
-"use client";
-import { useState } from "react";
-import { config } from "@/config";
-import type { Experience } from "@/config";
+import Link from "next/link";
+import { ViewTransition } from "react";
+import Section from "@/components/section";
+import SectionLink from "@/components/section-link";
+import { config, type Project } from "@/config";
+import { dateSpan, roles, roleType } from "@/lib/work";
 
-function fmtYear(date: string): string {
-  const parts = date.split(" ");
-  const year = parts[parts.length - 1];
-  return year.slice(-2);
-}
+function ProjectSummary({ project }: { project: Project }) {
+  const [metric] = project.metrics ?? [];
+  const title = (
+    <span className="display inline-block text-2xl">{project.title}</span>
+  );
 
-function yearSpan(exp: Experience): string {
-  const start = fmtYear(exp.startDate ?? "");
-  const end = exp.endDate === "Present" ? "now" : fmtYear(exp.endDate ?? "");
-  return `${start}—${end}`;
-}
-
-function allTags(exp: Experience): string[] {
-  const tags = (exp.projects ?? []).flatMap((p) => p.tags ?? []);
-  return [...new Set(tags)].slice(0, 6);
+  return (
+    <div className="grid gap-x-8 gap-y-3 py-6 sm:grid-cols-[minmax(0,1fr)_9.5rem]">
+      <div>
+        <h4 className="flex items-baseline gap-3">
+          {project.slug ? (
+            <>
+              <ViewTransition name={`work-${project.slug}`} share="morph" default="none">
+                {title}
+              </ViewTransition>
+              <span
+                aria-hidden="true"
+                className="font-mono text-xl text-accent transition-transform duration-200 ease-out group-hover:translate-x-1.5"
+              >
+                →
+              </span>
+            </>
+          ) : (
+            title
+          )}
+        </h4>
+        <p className="mt-2 max-w-[58ch]">{project.description}</p>
+        <p className="mt-2 font-mono text-sm text-dim">{project.tags?.join(", ")}</p>
+      </div>
+      {metric && (
+        <p className="text-sm text-dim">
+          <span className="display block text-2xl text-fg">{metric.value}</span>
+          {metric.label}
+        </p>
+      )}
+    </div>
+  );
 }
 
 export default function ExperienceSection() {
-  const [open, setOpen] = useState(0);
-
-  const edu = config.education.items[0];
-
   return (
-    <section className="sec" id="work">
-      <div className="wrap">
-        <h2 className="rv">
-          <span className="num">03 /</span>selected work
-        </h2>
-        <p className="lead rv">
-          Click any row to see what I actually shipped. The dates are honest,
-          the bullets less so — here&apos;s the unvarnished version.
-        </p>
+    <Section
+      id="work"
+      index="02"
+      title="selected work"
+      lead="Mostly public-sector systems for ministries in British Columbia. Open a project to see what I built."
+    >
+      <div className="space-y-16">
+        {roles.map((role) => (
+          <article key={`${role.title}-${role.startDate}`}>
+            <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-line pb-4">
+              <h3 className="text-lg font-bold">
+                {role.title}
+                {role.company && (
+                  <span className="block font-normal text-dim">{role.company}</span>
+                )}
+              </h3>
+              <p className="font-mono text-sm text-dim tabular-nums">
+                {roleType(role)}, {dateSpan(role)}
+              </p>
+            </header>
+            <ul className="divide-y divide-line border-b border-line">
+              {role.projects?.map((project) => (
+                <li key={project.title}>
+                  {project.slug ? (
+                    <Link
+                      href={`/work/${project.slug}`}
+                      className="group block transition-colors duration-150 hover:bg-surface"
+                    >
+                      <ProjectSummary project={project} />
+                    </Link>
+                  ) : (
+                    <ProjectSummary project={project} />
+                  )}
+                </li>
+              ))}
+            </ul>
+            {role.type === "internship" && (
+              <SectionLink href="/#students" className="link mt-3 inline-flex min-h-11 items-center">
+                Applying for a co-op like this? Ask me about it
+              </SectionLink>
+            )}
+          </article>
+        ))}
 
-        <div>
-          {config.projects.map((xp, i) => (
-            <div key={i}>
-              <div
-                className="xp-row"
-                onClick={() => setOpen(open === i ? -1 : i)}
-              >
-                <div className="xp-yr">{yearSpan(xp)}</div>
-                <div>
-                  <div className="xp-ti">{xp.title}</div>
-                  {xp.company && <div className="xp-co">{xp.company}</div>}
-                </div>
-                <div className="xp-tags">
-                  {allTags(xp).map((t) => (
-                    <span key={t}>{t}</span>
-                  ))}
-                </div>
-                <div className="xp-ar">{open === i ? "−" : "+"}</div>
-              </div>
-
-              <div className={`proj-detail${open === i ? " open" : ""}`}>
-                <div className="proj-inner">
-                  {(xp.projects ?? []).map((p, j) => (
-                    <div key={j} className="proj-card">
-                      <h4>{p.title}</h4>
-                      <div className="desc">{p.description}</div>
-                      <ul>
-                        {(p.bullets ?? []).map((b, k) => (
-                          <li key={k}>{b}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ))}
-
-          {/* Education row — non-expandable */}
-          <div className="xp-row no-expand">
-            <div className="xp-yr">
-              {edu.startDate.slice(-2)}—{edu.endDate.slice(-2)}
-            </div>
-            <div>
-              <div className="xp-ti">{edu.degree}</div>
-              <div className="xp-co">
-                {edu.school} · {edu.description}
-              </div>
-            </div>
-            <div className="xp-tags">
-              <span>education</span>
-            </div>
-            <div />
-          </div>
-        </div>
+        {config.education.items.map((item) => (
+          <article key={item.school}>
+            <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h3 className="text-lg font-bold">
+                {item.degree}
+                <span className="block font-normal text-dim">{item.school}</span>
+              </h3>
+              <p className="font-mono text-sm text-dim tabular-nums">{dateSpan(item)}</p>
+            </header>
+            <p className="mt-3 max-w-[58ch]">{item.description}</p>
+          </article>
+        ))}
       </div>
-    </section>
+    </Section>
   );
 }

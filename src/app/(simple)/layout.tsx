@@ -1,32 +1,12 @@
-import ReactLenis from "lenis/react";
 import type { Metadata } from "next";
-
-import "../globals.css";
 import { config } from "@/config";
 
 export const metadata: Metadata = {
-  title: `${config.name} | Full Stack Developer`,
-  description:
-    "I'm a full stack developer with a background in government and healthcare.",
+  title: "Plain version",
+  description: `${config.fullName}'s experience, skills and education on one printable page.`,
+  alternates: { canonical: "/simple" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const lenisOptions = {
-    lerp: 0.1,
-    duration: 1.5,
-    smoothTouch: false,
-    smooth: true,
-  };
-
-  return (
-    <html lang="en" className="w-screen" suppressHydrationWarning>
-      <ReactLenis root options={lenisOptions}>
-        <body>{children}</body>
-      </ReactLenis>
-    </html>
-  );
+export default function SimpleLayout({ children }: { children: React.ReactNode }) {
+  return <main className="mx-auto max-w-[72ch] px-5 py-10 sm:py-16 print:p-0">{children}</main>;
 }

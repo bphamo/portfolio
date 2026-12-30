@@ -1,51 +1,51 @@
-"use client";
-import { useState, useEffect } from "react";
-import Topbar from "@/components/topbar";
-import HeroSection from "@/components/hero-section";
-import SkillsSection from "@/components/skills-section";
-import ExperienceSection from "@/components/experience-section";
-import StackSection from "@/components/stack-section";
-import ReadingSection from "@/components/reading-section";
-import QuoteSection from "@/components/quote-section";
+import type { Metadata } from "next";
 import ContactSection from "@/components/contact-section";
-import CmdK from "@/components/cmd-k";
-import { useReveal } from "@/hooks/use-reveal";
+import ExperienceSection from "@/components/experience-section";
+import HeroSection from "@/components/hero-section";
+import QuoteSection from "@/components/quote-section";
+import ReadingSection from "@/components/reading-section";
+import SkillsSection from "@/components/skills-section";
+import StackSection from "@/components/stack-section";
+import { config } from "@/config";
 
-function AsciiBar() {
-  return (
-    <div className="ascii wrap">
-      {"—".repeat(400)}
-    </div>
-  );
-}
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const [city, region] = config.location.split(", ");
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: config.fullName,
+  alternateName: `${config.name} Pham`,
+  url: config.siteUrl,
+  jobTitle: "Full-stack engineer",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: city,
+    addressRegion: region,
+    addressCountry: "CA",
+  },
+  alumniOf: config.education.items.map(({ school }) => ({
+    "@type": "CollegeOrUniversity",
+    name: school,
+  })),
+  sameAs: [config.social.github.url, config.social.linkedin.url],
+};
 
 export default function Home() {
-  const [ck, setCk] = useState(false);
-  useReveal();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCk((o) => !o);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   return (
     <>
-      <Topbar onCmd={() => setCk(true)} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
+      />
       <HeroSection />
-      <AsciiBar />
       <SkillsSection />
       <ExperienceSection />
+      <QuoteSection />
       <StackSection />
       <ReadingSection />
-      <QuoteSection />
       <ContactSection />
-      <CmdK open={ck} onClose={() => setCk(false)} />
     </>
   );
 }

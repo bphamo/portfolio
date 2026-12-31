@@ -1,78 +1,74 @@
 import Link from "next/link";
+import ExternalLink from "@/components/external-link";
 import { config } from "@/config";
-import { mailto } from "@/lib/actions";
+import { mailto } from "@/lib/contact";
 import { dateSpan, roles, roleType } from "@/lib/work";
 
 export default function SimplePage() {
   return (
     <>
-      <Link href="/" className="link inline-flex min-h-11 items-center text-dim print:hidden">
-        Back to the full site
-      </Link>
-
-      <header className="mt-6 print:mt-0">
-        <h1 className="text-4xl font-bold">{config.fullName}</h1>
-        <p className="mt-1 text-dim">
+      <header id="top">
+        <h1>{config.fullName}</h1>
+        <p className="mt-1 font-semibold">
           {config.jobTitle}, {config.location}, {config.availability}
         </p>
-        <p className="mt-3 text-lg">{config.hero.subtitle}</p>
-        <ul className="mt-4 flex flex-wrap gap-x-5 *:py-1">
+        <p className="mt-4">{config.hero.subtitle}</p>
+        <ul className="mt-3 flex flex-wrap gap-x-5 [&_a]:inline-block [&_a]:py-1.5">
           <li>
             <a className="link" href={mailto}>
               {config.contactEmail}
             </a>
           </li>
           <li>
-            <a className="link" href={config.social.linkedin.url}>
-              LinkedIn
-            </a>
+            <ExternalLink href={config.social.linkedin.url}>LinkedIn</ExternalLink>
           </li>
           <li>
-            <a className="link" href={config.social.github.url}>
-              GitHub
-            </a>
+            <ExternalLink href={config.social.github.url}>GitHub</ExternalLink>
           </li>
           <li>
-            <a className="link" href={config.social.githubOrg.url}>
-              GitHub org
-            </a>
+            <ExternalLink href={config.social.githubOrg.url}>GitHub org</ExternalLink>
           </li>
-          {config.hero.resume && (
-            <li className="print:hidden">
-              <a className="link" href={config.hero.resume}>
-                Résumé
-              </a>
-            </li>
-          )}
         </ul>
       </header>
 
-      <h2 className="mt-12 border-b border-line pb-2 text-2xl font-bold">Experience</h2>
+      <h2 id="projects" className="section-title">
+        Projects, by job
+      </h2>
       {roles.map((role) => (
-        <section key={`${role.title}-${role.startDate}`} className="mt-8">
-          <h3 className="text-xl font-bold">
+        <section key={`${role.title}-${role.startDate}`} className="mt-7">
+          <h3>
             {role.title}
             {role.officialTitle && ` (officially ${role.officialTitle})`}
           </h3>
           {role.clients && <p>Clients: {role.clients.replace(/\bthe /g, "")}</p>}
-          <p className="text-dim">
+          <p className="text-base text-dim">
             {[role.company, roleType(role), dateSpan(role)].filter(Boolean).join(", ")}
           </p>
-          {role.projects?.map((project) => (
-            <div key={project.title} className="mt-5">
-              <h4 className="font-bold">{project.title}</h4>
-              <ul className="mt-2 list-disc space-y-1.5 pl-5">
-                {project.bullets.map((bullet) => (
+          {role.projects?.map(({ slug, title, bullets, tags }) => (
+            <div key={title} className="mt-5">
+              <h4 className="font-bold">
+                {slug ? (
+                  <Link className="link" href={`/work/${slug}`}>
+                    {title}
+                  </Link>
+                ) : (
+                  title
+                )}
+              </h4>
+              <ul className="mt-1.5 list-disc space-y-1.5 pl-5">
+                {bullets.map((bullet) => (
                   <li key={bullet}>{bullet}</li>
                 ))}
               </ul>
-              <p className="mt-2 text-dim">{project.tags?.join(", ")}</p>
+              <p className="mt-1.5 text-base text-dim">{tags?.join(", ")}</p>
             </div>
           ))}
         </section>
       ))}
 
-      <h2 className="mt-12 border-b border-line pb-2 text-2xl font-bold">Skills</h2>
+      <h2 id="skills" className="section-title">
+        Skills
+      </h2>
       <dl className="mt-4 space-y-2">
         {config.stackGroups.map(({ title, items }) => (
           <div key={title}>
@@ -82,14 +78,28 @@ export default function SimplePage() {
         ))}
       </dl>
 
-      <h2 className="mt-12 border-b border-line pb-2 text-2xl font-bold">Education</h2>
+      <h2 className="section-title">Education</h2>
       {config.education.items.map((item) => (
         <section key={item.school} className="mt-4">
-          <h3 className="font-bold">{item.degree}</h3>
-          <p className="text-dim">
+          <h3>{item.degree}</h3>
+          <p className="text-base text-dim">
             {item.school}, {dateSpan(item)}
           </p>
-          <p className="mt-2">{item.description}</p>
+          <p className="mt-1.5">{item.description}</p>
+        </section>
+      ))}
+
+      {config.testimonials.items.map(({ name, title, company, quote }) => (
+        <section key={name}>
+          <h2 className="section-title">From someone I worked with</h2>
+          <figure className="mt-4">
+            <blockquote>
+              <p>&ldquo;{quote}&rdquo;</p>
+            </blockquote>
+            <figcaption className="mt-1.5 text-base text-dim">
+              {[name, title, company].filter(Boolean).join(", ")}
+            </figcaption>
+          </figure>
         </section>
       ))}
     </>

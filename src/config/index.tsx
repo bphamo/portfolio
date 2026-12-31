@@ -5,9 +5,6 @@ import portrait from "@/assets/brian.webp";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-/** The colours a form comes in. */
-export type Paper = "white" | "canary" | "pink" | "blue" | "green";
-
 export type SocialLink = {
   url: string;
   ariaLabel: string;
@@ -33,14 +30,9 @@ export type ContactAction =
 
 /** One way to get in touch, written for one kind of visitor. */
 export interface ContactRoute {
-  /** Anchor on the home page, so other sections can link straight to it. */
-  id: string;
   audience: string;
-  pitch: string;
-  paper: Paper;
-  actions: ContactAction[];
-  /** A nudge for whoever is still unsure, under the buttons. */
-  note?: string;
+  pitch?: string;
+  action: ContactAction;
 }
 
 export interface Education {
@@ -81,13 +73,6 @@ export interface TechStacks {
   items: TechStack[];
 }
 
-export interface ReadingItem {
-  tag: "Reading" | "Recent" | "Bookmarked" | "Listening";
-  title: string;
-  by: string;
-  note: string;
-}
-
 export interface Metric {
   value: string;
   label: string;
@@ -95,12 +80,15 @@ export interface Metric {
 
 export interface Project {
   title: string;
+  /** What the home page says about it. */
   oneLiner?: string;
   subtitle: string;
   description: string;
   bullets: string[];
-  /** Results stated in the bullets, shown large on the project page. */
+  /** Results stated in the bullets. The home page shows the first one. */
   metrics?: Metric[];
+  /** Stands in for a result while there is none yet. */
+  status?: string;
   date?: string;
   image?: string | null;
   tags?: string[];
@@ -137,13 +125,6 @@ export interface Experience {
   projects?: Project[];
 }
 
-export interface Capability {
-  title: string;
-  description: string;
-  /** Slugs of the projects that back this up. */
-  evidence: string[];
-}
-
 export interface StackGroup {
   title: string;
   items: string[];
@@ -157,19 +138,16 @@ export type Config = {
   siteUrl: string;
   location: string;
   availability: string;
-  /** The tech a recruiter scans for, shown first on the home page. */
+  /** The tech a recruiter scans for, in the intro. */
   coreStack: string[];
   /** A portrait cut out of its background. Initials stand in without one. */
   photo?: StaticImageData;
-  /** What you are doing these days. The home page shows the first two. */
-  now: string[];
+  /** Slugs of the projects on the home page, in order. */
+  featured: string[];
   contactEmail: string;
   hero: {
-    title: string;
     tagline: string;
     subtitle: string;
-    /** Slugs of the projects whose first result the intro shows. */
-    proof: string[];
     backgroundImage?: string;
     resume?: string;
   };
@@ -190,16 +168,10 @@ export type Config = {
     title: string;
     subtitle: string;
   };
-  capabilities: Capability[];
   techStack: TechStacks;
   stackGroups: StackGroup[];
   /** Tech in use that no project page names, so it carries no project count. */
   alsoUse: string[];
-  reading: {
-    items: ReadingItem[];
-    title: string;
-    subtitle: string;
-  };
   contact: Contact;
   contactRoutes: ContactRoute[];
 };
@@ -217,21 +189,22 @@ export const config: Config = {
   siteUrl: "https://dinhnguyenpham.vercel.app",
   location: "Victoria, BC",
   availability: "currently hired at CGI",
-  coreStack: ["Harness engineering", "LLMs (Claude, OpenAI)", "API design", ".NET", "Azure", "AWS", "Microsoft Fabric", "Terraform", "OpenShift", "TypeScript"],
+  coreStack: [".NET", "Azure", "AWS", "Microsoft Fabric", "Terraform", "OpenShift", "TypeScript", "LLMs (Claude, OpenAI)", "harness engineering"],
   photo: portrait,
-  now: [
-    "Modernizing a system for the cloud",
-    "Building an AI analytics platform",
-    "Side quest: indie SaaS",
+  featured: [
+    "icbc-modernization",
+    "agentic-development-platform",
+    "application-support-harness",
+    "agentic-analytics-platform",
+    "code-fests",
+    "medis-platform",
   ],
   contactEmail: "nguyenphamswork@gmail.com",
 
   hero: {
-    title: "Hi, I’m Brian!",
-    tagline: "Solutions architect for cloud and AI engineering.",
+    tagline: "Solutions architect for cloud and AI engineering",
     subtitle:
       "Over 4 years in public-sector software. I propose, design and deliver modernization: the architecture, the AI agents that speed it up, the harness that keeps people in charge of them, and the team that builds it.",
-    proof: ["agentic-development-platform", "application-support-harness", "icbc-modernization"],
     backgroundImage: "/hero.png",
     resume: RESUME_PDF,
   },
@@ -307,6 +280,7 @@ export const config: Config = {
         {
           title: "ICBC Modernization",
           slug: "icbc-modernization",
+          oneLiner: "Leading architecture, development and QA on a system that handles millions of business-critical transactions a month.",
           client: "ICBC",
           metrics: [{ value: "20", label: "people led at peak" }],
           subtitle: "Solutions Architect",
@@ -326,6 +300,7 @@ export const config: Config = {
         {
           title: "Agentic Development Platform",
           slug: "agentic-development-platform",
+          oneLiner: "AI agents draft requirements, stories, code and tests inside a harness, with a person approving.",
           metrics: [{ value: "~60%", label: "less effort per story" }],
           subtitle: "Solutions Architect",
           description:
@@ -346,6 +321,8 @@ export const config: Config = {
         {
           title: "Agentic Analytics Platform",
           slug: "agentic-analytics-platform",
+          oneLiner: "Ask a question about your data, and get an answer that knows what your business terms mean.",
+          status: "In progress",
           subtitle: "Solutions Architect",
           description:
             "Ask a question about your data, and get an answer that knows what your business terms mean.",
@@ -360,6 +337,7 @@ export const config: Config = {
         {
           title: "Application Support Harness",
           slug: "application-support-harness",
+          oneLiner: "AI agents keep public-sector applications up to date, with package updates and code fixes.",
           metrics: [{ value: "1,000+", label: "fixes applied a month" }],
           subtitle: "Solutions Architect",
           description:
@@ -374,6 +352,7 @@ export const config: Config = {
         {
           title: "Code Fests and RFPs",
           slug: "code-fests",
+          oneLiner: "Three company teams. One day each. A live demo by the end.",
           client: "ICBC, BC Assessment and BC Transit",
           metrics: [
             { value: "40+", label: "people coached" },
@@ -407,9 +386,10 @@ export const config: Config = {
         {
           title: "MEDIS Platform",
           slug: "medis-platform",
+          oneLiner: "Financial reporting for the Ministry of Health.",
           client: "Ministry of Health",
           metrics: [
-            { value: "2 h", label: "of daily data entry removed for the Ministry of Health" },
+            { value: "2 h", label: "of daily data entry removed" },
           ],
           subtitle: "Full Stack Developer",
           description:
@@ -474,6 +454,7 @@ export const config: Config = {
     {
       title: "Full Stack Developer",
       company: "Government of British Columbia",
+      shortName: "Government of BC",
       description:
         "I worked as a full stack developer for the WorkBC branch of the Ministry of Social Development and Poverty Reduction.",
       startDate: "Jan 2023",
@@ -529,6 +510,7 @@ export const config: Config = {
     {
       title: "Full Stack Developer Co-op",
       company: "Government of British Columbia",
+      shortName: "Government of BC",
       description:
         "I worked as a full stack developer for the Ministry of Social Development and Poverty Reduction.",
       startDate: "Sep 2022",
@@ -610,34 +592,6 @@ export const config: Config = {
       },
     ],
   },
-
-  capabilities: [
-    {
-      title: "Architecture",
-      description: "Modernization from proposal to delivery: cloud APIs, integrations and migrations, with security, privacy and reliability designed in, including for sensitive data.",
-      evidence: ["icbc-modernization"],
-    },
-    {
-      title: "AI engineering",
-      description: "I build the harness around AI agents: the rules they follow, the checks on their work, and the points where a person decides. The aim is fewer errors, less manual work, and people doing what wasn’t possible before AI.",
-      evidence: ["agentic-development-platform", "agentic-analytics-platform", "application-support-harness"],
-    },
-    {
-      title: "Hands-on delivery",
-      description: "I still build, in .NET, TypeScript and Terraform. I was a full-stack and platform developer first.",
-      evidence: ["medis-platform", "ams-operational-support"],
-    },
-    {
-      title: "Client first",
-      description: "The client’s problem comes before the technology, at ICBC, the Ministry of Health and WorkBC.",
-      evidence: ["icbc-modernization", "medis-platform", "workbc-wage-subsidy"],
-    },
-    {
-      title: "People",
-      description: "Leading a team, coaching a room full of people, and translating between executives, operations and engineering.",
-      evidence: ["code-fests", "icbc-modernization", "workbc-extranet"],
-    },
-  ],
 
   // ── Testimonials ──────────────────────────────────────────────────────────
 
@@ -756,38 +710,6 @@ export const config: Config = {
     },
   ],
   alsoUse: [".NET", ".NET 10", "ASP.NET Core Web API", "Minimal APIs", "Azure", "LLMs (Claude, OpenAI)", "RAG", "LLM evals", "Microsoft Foundry", "Vault", "Sysdig"],
-  // ── Reading ───────────────────────────────────────────────────────────────
-
-  reading: {
-    title: "Currently reading",
-    subtitle: "A small public bookshelf. Not curated for taste — just whatever is open on my desk right now.",
-    items: [
-      {
-        tag: "Reading" as const,
-        title: "Designing Data-Intensive Applications",
-        by: "Martin Kleppmann",
-        note: "Chapter on distributed systems consensus has been a recurring reference at work.",
-      },
-      {
-        tag: "Recent" as const,
-        title: "Patroni operations playbook",
-        by: "Working notes",
-        note: "Notes from running Patroni for a highly available Postgres cluster.",
-      },
-      {
-        tag: "Bookmarked" as const,
-        title: "The Twelve-Factor App",
-        by: "Adam Wiggins",
-        note: "Still the cleanest baseline I hand to junior devs joining the team.",
-      },
-      {
-        tag: "Listening" as const,
-        title: "Software Engineering Daily",
-        by: "Podcast",
-        note: "Long-form ops & infra interviews on the commute.",
-      },
-    ],
-  },
 
   // ── Contact ───────────────────────────────────────────────────────────────
 
@@ -801,47 +723,27 @@ export const config: Config = {
 
   contactRoutes: [
     {
-      id: "hiring",
-      audience: "You have a project or a role",
-      pitch:
-        "I’m currently hired at CGI, and my inbox is open. Tell me about the work and the problem behind it.",
-      paper: "white",
-      actions: [
-        {
-          label: "Email me about the work",
-          email: {
-            subject: "Some work for you",
-            body: "Hi Brian,\n\nThe work:\nThe problem behind it:\nThe team:\n\n",
-          },
+      audience: "Hiring, or have a project?",
+      pitch: "I’m currently hired at CGI, and my inbox is open.",
+      action: {
+        label: "nguyenphamswork@gmail.com",
+        email: {
+          subject: "Some work for you",
+          body: "Hi Brian,\n\nThe work:\nThe problem behind it:\nThe team:\n\n",
         },
-        { label: "Résumé (PDF)", href: RESUME_PDF },
-      ],
+      },
     },
     {
-      id: "students",
-      audience: "You’re a student or in co-op",
-      pitch:
-        "I went from a co-op term to a full-time job while still in school. Ask me how.",
-      paper: "blue",
-      actions: [
-        {
-          label: "Email me a question",
-          email: {
-            subject: "Question from a student",
-            body: "Hi Brian,\n\nI'm studying:\nMy question: What was on your résumé before your first co-op?\n\n",
-          },
+      audience: "Student or in co-op?",
+      pitch: "I got hired full-time while still in school.",
+      action: {
+        label: "Ask me how",
+        email: {
+          subject: "Question from a student",
+          body: "Hi Brian,\n\nI'm studying:\nMy question: What was on your résumé before your first co-op?\n\n",
         },
-        { label: "LinkedIn", href: LINKEDIN },
-      ],
-      note: "One line is plenty. The email opens with a question you can keep or change: “What was on your résumé before your first co-op?”",
+      },
     },
-    {
-      id: "peers",
-      audience: "We’ve worked together, or should",
-      pitch:
-        "LinkedIn is the easiest place to stay in touch, or to compare notes on modernization, AI engineering and govtech.",
-      paper: "green",
-      actions: [{ label: "Connect on LinkedIn", href: LINKEDIN }],
-    },
+    { audience: "Worked together?", action: { label: "Find me on LinkedIn", href: LINKEDIN } },
   ],
 };

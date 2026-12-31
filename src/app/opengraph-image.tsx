@@ -27,14 +27,14 @@ export default async function OpenGraphImage() {
         display: "flex",
         justifyContent: "space-between",
         padding: "0 64px",
-        background: "#ffe45c",
+        background: "#f6f3ea",
         color: INK,
         fontFamily: "Text",
       }}
     >
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", width: 690 }}>
         <div style={{ fontFamily: "Big", fontSize: 60, letterSpacing: "-0.04em", lineHeight: 1 }}>
-          {config.hero.title}
+          {`${config.name} Pham`}
         </div>
         <div style={{ fontFamily: "Big", fontSize: 80, letterSpacing: "-0.045em", lineHeight: 0.98, marginTop: 20 }}>
           {config.hero.tagline}
@@ -59,7 +59,7 @@ export default async function OpenGraphImage() {
             padding: 24,
             border,
             borderRadius: 30,
-            background: "#ffb3d3",
+            background: "#ffe45c",
           }}
         >
           <div

@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Radio_Canada, Radio_Canada_Big } from "next/font/google";
 import AnalyticsConsent from "@/components/analytics-consent";
 import { config } from "@/config";
-import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
 // Drawn for Canada's public broadcaster, which suits work for its public service.
@@ -29,21 +28,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffe45c",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f3ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#17162b" },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en-CA"
-      data-theme="canary"
-      data-scroll-behavior="smooth"
-      className={`${big.variable} ${text.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+    <html lang="en-CA" className={`${big.variable} ${text.variable}`}>
       <body>
         {children}
         <AnalyticsConsent />

@@ -1,147 +1,89 @@
 @import "tailwindcss";
 
-/*
- * Carbonless copy paper: each copy of a form is its own colour, and carbon
- * paper is the dark one. A section is a sheet (data-tone) and follows the
- * theme. A card is a loose copy (data-paper) and keeps its colour.
- */
+/* Every text colour reaches 7:1 on the page, and the browser tests hold it there. */
 :root {
-  --ink: #201a5c;
-  --canary: #ffe45c;
-  --pink: #ffb3d3;
-  --blue: #a9d2ff;
-  --green: #a8ebc0;
-
-  /* The copy on top of the pile, and the one that stands out against it. */
-  --top: var(--canary);
-  --second: var(--pink);
-}
-
-[data-theme="pink"] {
-  --top: var(--pink);
-  --second: var(--canary);
-}
-
-:root,
-[data-tone],
-[data-paper] {
-  color-scheme: light;
-  --bg: var(--top);
-  --fg: var(--ink);
-  --dim: #453e80;
-  --line: var(--ink);
-  --surface: #fff;
-  --accent: var(--ink);
+  color-scheme: light dark;
+  --bg: #f6f3ea;
+  --fg: #201a5c;
+  --dim: #514b80;
+  --result: #a3004a;
+  --rule: #201a5c33;
+  --accent: #201a5c;
   --on-accent: #fff;
-  --stamp: #a3004a;
+
+  /* The badge keeps its ink in the dark, because its card stays yellow. */
+  --ink: #201a5c;
+  --card: #ffe45c;
+  --strap: #201a5c;
 }
 
-[data-tone="second"] {
-  --bg: var(--second);
-}
-
-[data-tone="white"],
-[data-paper="white"] {
-  --bg: #fff;
-}
-
-[data-tone="blue"],
-[data-paper="blue"] {
-  --bg: var(--blue);
-}
-
-[data-tone="green"],
-[data-paper="green"] {
-  --bg: var(--green);
-}
-
-[data-tone="canary"],
-[data-paper="canary"] {
-  --bg: var(--canary);
-}
-
-[data-tone="pink"],
-[data-paper="pink"] {
-  --bg: var(--pink);
-}
-
-[data-theme="carbon"],
-[data-theme="carbon"] [data-tone],
-[data-tone="carbon"] {
-  color-scheme: dark;
-  --bg: #17123f;
-  --fg: #f4f1ff;
-  --dim: #bcb5ee;
-  --line: #6c63bd;
-  --surface: #261f63;
-  --accent: var(--canary);
-  --on-accent: var(--ink);
-  --stamp: var(--pink);
-}
-
-[data-theme="carbon"] [data-tone="white"],
-[data-theme="carbon"] [data-tone="green"] {
-  --bg: #1f1953;
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17162b;
+    --fg: #e8e5f5;
+    --dim: #b7b2d6;
+    --result: #f3d96b;
+    --rule: #ffffff2e;
+    --accent: #f3d96b;
+    --on-accent: #17162b;
+    --card: #f3d96b;
+    --strap: #8f88d1;
+  }
 }
 
 @theme inline {
   --color-*: initial;
   --color-bg: var(--bg);
-  --color-surface: var(--surface);
   --color-fg: var(--fg);
   --color-dim: var(--dim);
-  --color-line: var(--line);
-  --color-accent: var(--accent);
-  --color-on-accent: var(--on-accent);
-  --color-stamp: var(--stamp);
+  --color-result: var(--result);
+  --color-rule: var(--rule);
   --color-ink: var(--ink);
-  --color-canary: var(--canary);
-  --color-pink: var(--pink);
-  --color-green: var(--green);
+  --color-card: var(--card);
+  --color-strap: var(--strap);
+  --color-sky: #a9d2ff;
 
   --font-sans: var(--font-text), ui-sans-serif, sans-serif;
   --font-display: var(--font-big), ui-sans-serif, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Where the badge fits beside the column. */
+  --breakpoint-beside: 76rem;
 }
 
 @layer base {
   html {
     background: var(--bg);
-    scroll-padding-top: 5rem;
   }
 
   body {
-    background: var(--bg);
     color: var(--fg);
     font-size: 1.125rem;
-    line-height: 1.55;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-  }
-
-  [data-tone],
-  [data-paper] {
-    background-color: var(--bg);
-    color: var(--fg);
   }
 
   h1,
   h2,
-  h3,
-  h4 {
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
     text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 1.6rem + 1.6vw, 2.5rem);
+  }
+
+  h3 {
+    font-size: 1.25rem;
   }
 
   p,
   li,
   dd {
     text-wrap: pretty;
-  }
-
-  a,
-  button {
-    touch-action: manipulation;
   }
 
   ::selection {
@@ -159,89 +101,16 @@
   }
 }
 
-@utility wrap {
+@utility column {
   margin-inline: auto;
-  width: 100%;
-  max-width: 86rem;
-  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  width: min(46rem, 100% - 2.5rem);
 }
 
-@utility display {
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  word-spacing: 0.04em;
-  line-height: 1;
-}
-
-/* The email address is 25 characters. */
-@utility headline-email {
-  font-size: calc(100cqi / 14.8);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-/* The holes a sheet was torn along, in its own colour. */
-@utility sheet {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -0.5rem 0 auto;
-    height: 1rem;
-    background: radial-gradient(circle, var(--bg) 0.375rem, transparent 0.4rem) center / 1.5rem 1rem;
-    pointer-events: none;
-  }
-}
-
-@utility box {
-  border: 2.5px solid var(--line);
-  border-radius: 0.875rem;
-}
-
-@utility btn {
-  display: inline-flex;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border: 2.5px solid var(--line);
-  border-radius: 0.625rem;
-  background: var(--surface);
-  color: var(--fg);
-  padding-inline: 1.25rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  line-height: 1.2;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    transform 160ms var(--ease-out);
-
-  &:active {
-    transform: scale(0.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--fg);
-      color: var(--bg);
-    }
-  }
-}
-
-@utility btn-accent {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--surface);
-      color: var(--fg);
-    }
-  }
+@utility section-title {
+  margin-top: 3.25rem;
+  border-bottom: 2.5px solid var(--fg);
+  padding-bottom: 0.6rem;
+  font-size: 1.5rem;
 }
 
 @utility link {
@@ -255,57 +124,34 @@
   }
 }
 
-@utility stamp {
-  display: inline-block;
-  border: 3px solid var(--stamp);
-  border-radius: 0.625rem;
-  color: var(--stamp);
-  font-weight: 700;
-  line-height: 1.1;
-}
+@utility btn {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  border: 2.5px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding-inline: 1rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 
-/*
- * Two more copies under a card, which has to be a child: an element can't sit
- * in front of its own pseudo-elements. Pointing at it fans them out.
- */
-@utility copies {
-  position: relative;
-  isolation: isolate;
-  transition: transform 260ms var(--ease-out);
-
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border: 2.5px solid var(--ink);
-    border-radius: 0.875rem;
-    transition: transform 260ms var(--ease-out);
-  }
-
-  &::before {
-    background: #fff;
-    transform: translate(10px, 10px);
-  }
-
-  &::after {
-    background: var(--copy, var(--canary));
-    transform: translate(5px, 5px);
+  &:hover {
+    background: var(--bg);
+    color: var(--fg);
   }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .group:hover .copies {
-    transform: translate(-4px, -4px);
+@utility btn-quiet {
+  border-color: var(--fg);
+  background: var(--bg);
+  color: var(--fg);
 
-    &::after {
-      transform: translate(12px, 10px) rotate(0.6deg);
-    }
-
-    &::before {
-      transform: translate(24px, 20px) rotate(1.4deg);
-    }
+  &:hover {
+    background: var(--fg);
+    color: var(--bg);
   }
 }
 
@@ -324,53 +170,13 @@
   }
 }
 
-/* ── Motion ──────────────────────────────────────────────────────────────── */
-
-::view-transition-group(.morph) {
-  animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
-}
-
-/* A new theme pulls the top sheet up and off the pile. */
-.peeling::view-transition-old(root) {
-  z-index: 1;
-  animation: peel 550ms cubic-bezier(0.77, 0, 0.175, 1) both;
-  mix-blend-mode: normal;
-}
-
-.peeling::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  html {
-    scroll-behavior: smooth;
-  }
-
-  .badge {
+  .clip-on .badge {
     animation: clip-on 1900ms backwards;
   }
 
-  .boot-line {
-    animation: appear 1ms linear backwards;
-  }
-
   .banner-in {
-    animation: rise 250ms var(--ease-out) backwards;
-  }
-
-  .stamp-in {
-    animation: thunk 220ms var(--ease-out) backwards;
-  }
-
-  @supports (animation-timeline: view()) {
-    .tick {
-      stroke-dasharray: 1;
-      animation: tick linear both;
-      animation-timeline: view();
-      animation-range: entry 60% cover 30%;
-    }
+    animation: rise 250ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
   }
 }
 
@@ -400,12 +206,6 @@
   }
 }
 
-@keyframes appear {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes rise {
   from {
     opacity: 0;
@@ -413,49 +213,15 @@
   }
 }
 
-@keyframes thunk {
-  from {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-
-@keyframes tick {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes peel {
-  to {
-    transform: translateY(-100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
-}
-
 @media print {
-  :root,
-  [data-tone],
-  [data-paper] {
-    --bg: #fff !important;
-    --surface: #fff !important;
-    --fg: #000 !important;
-    --dim: #333 !important;
-    --line: #999 !important;
-    --stamp: #000 !important;
-    --accent: #fff !important;
-    --on-accent: #000 !important;
-  }
-
-  .btn {
-    border-color: var(--line);
+  :root {
+    --bg: #fff;
+    --fg: #000;
+    --dim: #333;
+    --result: #000;
+    --rule: #999;
+    --accent: #fff;
+    --on-accent: #000;
   }
 
   /* Or the paper shows colours halfway through a fade. */
@@ -466,13 +232,20 @@
     transition: none !important;
   }
 
-  body {
-    font-size: 10.5pt;
+  /* Every size follows this one, so small text stays smaller than the rest. */
+  html {
+    font-size: 9.5pt;
+  }
+
+  .btn {
+    min-height: 0;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
   }
 
   h2,
-  h3,
-  h4 {
+  h3 {
     break-after: avoid;
   }
 

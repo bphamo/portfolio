@@ -1,32 +1,20 @@
-import ReactLenis from "lenis/react";
 import type { Metadata } from "next";
-
-import "../globals.css";
+import PageHeader from "@/components/page-header";
+import SiteFooter from "@/components/site-footer";
 import { config } from "@/config";
 
 export const metadata: Metadata = {
-  title: `${config.name} | Full Stack Developer`,
-  description:
-    "I'm a full stack developer with a background in government and healthcare.",
+  title: "Everything on one page",
+  description: `${config.fullName}'s projects, skills and education on one printable page.`,
+  alternates: { canonical: "/simple" },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const lenisOptions = {
-    lerp: 0.1,
-    duration: 1.5,
-    smoothTouch: false,
-    smooth: true,
-  };
-
+export default function SimpleLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="w-screen" suppressHydrationWarning>
-      <ReactLenis root options={lenisOptions}>
-        <body>{children}</body>
-      </ReactLenis>
-    </html>
+    <>
+      <PageHeader />
+      <main className="column pt-6 md:pt-8 print:w-full print:p-0">{children}</main>
+      <SiteFooter />
+    </>
   );
 }

@@ -1,5 +1,7 @@
+import type { StaticImageData } from "next/image";
 import { ReactNode } from "react";
 import { Building2, Heart, Laptop, Server, Users } from "lucide-react";
+import portrait from "@/assets/brian.webp";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -10,6 +12,7 @@ export type SocialLink = {
 
 export type SocialLinks = {
   github: SocialLink;
+  githubOrg: SocialLink;
   linkedin: SocialLink;
 };
 
@@ -18,6 +21,18 @@ export interface Contact {
   subtitle: string;
   buttonText: string;
   buttonLink: string;
+}
+
+/** Opens a prefilled email, or a link. */
+export type ContactAction =
+  | { label: string; email: { subject: string; body: string } }
+  | { label: string; href: string };
+
+/** One way to get in touch, written for one kind of visitor. */
+export interface ContactRoute {
+  audience: string;
+  pitch?: string;
+  action: ContactAction;
 }
 
 export interface Education {
@@ -58,23 +73,29 @@ export interface TechStacks {
   items: TechStack[];
 }
 
-export interface ReadingItem {
-  tag: "Reading" | "Recent" | "Bookmarked" | "Listening";
-  title: string;
-  by: string;
-  note: string;
+export interface Metric {
+  value: string;
+  label: string;
 }
 
 export interface Project {
   title: string;
+  /** What the home page says about it. */
   oneLiner?: string;
   subtitle: string;
-  description: string | ReactNode;
-  bullets: ReactNode[];
+  description: string;
+  bullets: string[];
+  /** Results stated in the bullets. The home page shows the first one. */
+  metrics?: Metric[];
+  /** Stands in for a result while there is none yet. */
+  status?: string;
   date?: string;
   image?: string | null;
   tags?: string[];
+  /** Projects with a slug get their own page at /work/<slug>. */
   slug?: string;
+  /** Who the work was for, when that isn’t the employer. */
+  client?: string;
   company?: string;
   link?: {
     label: string;
@@ -87,23 +108,45 @@ export interface Project {
 
 export interface Experience {
   title: string;
-  description: string | ReactNode;
+  /** The title on record, when it differs. Background checks compare it. */
+  officialTitle?: string;
+  description: string;
   company?: string;
+  /** What people call the company. */
+  shortName?: string;
+  /** Who the company placed you with, as it reads after "For". */
+  clients?: string;
   location?: string;
-  type?: "fulltime" | "contract" | "internship" | "freelance";
+  type: "fulltime" | "contract" | "internship" | "freelance";
   isPersonalProject?: boolean;
-  bullets?: ReactNode[];
-  startDate?: string;
-  endDate?: string;
+  bullets?: string[];
+  startDate: string;
+  endDate: string;
   projects?: Project[];
+}
+
+export interface StackGroup {
+  title: string;
+  items: string[];
 }
 
 export type Config = {
   name: string;
   fullName: string;
+  /** Your title, as the browser tab, the badge and search engines show it. */
+  jobTitle: string;
+  siteUrl: string;
+  location: string;
+  availability: string;
+  /** The tech a recruiter scans for, in the intro. */
+  coreStack: string[];
+  /** A portrait cut out of its background. Initials stand in without one. */
+  photo?: StaticImageData;
+  /** Slugs of the projects on the home page, in order. */
+  featured: string[];
   contactEmail: string;
   hero: {
-    title: string;
+    tagline: string;
     subtitle: string;
     backgroundImage?: string;
     resume?: string;
@@ -126,28 +169,44 @@ export type Config = {
     subtitle: string;
   };
   techStack: TechStacks;
-  reading: {
-    items: ReadingItem[];
-    title: string;
-    subtitle: string;
-  };
+  stackGroups: StackGroup[];
+  /** Tech in use that no project page names, so it carries no project count. */
+  alsoUse: string[];
   contact: Contact;
+  contactRoutes: ContactRoute[];
 };
 
 // ─── Configuration ────────────────────────────────────────────────────────────
 
+const RESUME_PDF =
+  "https://docs.google.com/document/d/1qj4EhG42piCUoxsSuMbtL-u8RW4Q9pyy/export?format=pdf";
+const LINKEDIN = "https://www.linkedin.com/in/dinhnguyenpham/";
+
 export const config: Config = {
   name: "Brian",
   fullName: "Dinh Nguyen (Brian) Pham",
+  jobTitle: "Solutions architect",
+  siteUrl: "https://dinhnguyenpham.vercel.app",
+  location: "Victoria, BC",
+  availability: "currently hired at CGI",
+  coreStack: [".NET", "Azure", "AWS", "Microsoft Fabric", "Terraform", "OpenShift", "TypeScript", "LLMs (Claude, OpenAI)", "harness engineering"],
+  photo: portrait,
+  featured: [
+    "icbc-modernization",
+    "agentic-development-platform",
+    "application-support-harness",
+    "agentic-analytics-platform",
+    "code-fests",
+    "medis-platform",
+  ],
   contactEmail: "nguyenphamswork@gmail.com",
 
   hero: {
-    title: "Hi, I'm Brian!",
+    tagline: "Solutions architect for cloud and AI engineering",
     subtitle:
-      "I have 5 years of experience in full stack development (and a bit of devops), with a strong background in govtech and healthcare.",
+      "Over 4 years in public-sector software. I propose, design and deliver modernization: the architecture, the AI agents that speed it up, the harness that keeps people in charge of them, and the team that builds it.",
     backgroundImage: "/hero.png",
-    resume:
-      "https://docs.google.com/document/d/1egPrrYQa2DV5VpSuwI9OgckHvKayIHWy/edit?usp=sharing&ouid=111157184374471284633&rtpof=true&sd=true",
+    resume: RESUME_PDF,
   },
 
   social: {
@@ -155,8 +214,12 @@ export const config: Config = {
       url: "https://github.com/npham49",
       ariaLabel: "GitHub",
     },
+    githubOrg: {
+      url: "https://github.com/bphamo",
+      ariaLabel: "GitHub org",
+    },
     linkedin: {
-      url: "https://www.linkedin.com/in/dinhnguyenpham/",
+      url: LINKEDIN,
       ariaLabel: "LinkedIn",
     },
   },
@@ -178,9 +241,10 @@ export const config: Config = {
           subtitle: "Frontend Developer",
           description: "A secure and private password manager",
           bullets: [
-            "Built a secure and private password manager using Next.js, Tailwind CSS, and TypeScript.",
+            "Built a secure and private password manager using Next.js, Tailwind CSS, and TypeScript",
           ],
           tags: [
+            "Next.js",
             "React",
             "FastAPI",
             "PostgreSQL",
@@ -194,35 +258,151 @@ export const config: Config = {
           subtitle: "Full Stack Developer",
           description: "A platform for creating and sharing forms",
           bullets: [
-            "Built a platform for creating and sharing forms using Laravel and React.",
+            "Built a platform for creating and sharing forms using Laravel and React",
           ],
           tags: ["Laravel", "React", "PostgreSQL", "Tailwind CSS", "TypeScript"],
         },
       ],
     },
     {
-      title: "Intermediate Full Stack Developer",
+      title: "Solutions Architect",
+      officialTitle: "System Architect",
       company: "CGI Information Systems and Management Consultants",
+      shortName: "CGI",
+      clients: "ICBC and other public-sector clients",
       description:
-        "I worked as a full stack developer at CGI Information Systems and Management Consultants.",
-      startDate: "Mar 2024",
+        "I lead the architecture of modernization work for ICBC, and engineer AI harnesses and platforms for public-sector clients.",
+      startDate: "Jan 2026",
       endDate: "Present",
       type: "fulltime",
       isPersonalProject: false,
       projects: [
         {
+          title: "ICBC Modernization",
+          slug: "icbc-modernization",
+          oneLiner: "Leading architecture, development and QA on a system that handles millions of business-critical transactions a month.",
+          client: "ICBC",
+          metrics: [{ value: "20", label: "people led at peak" }],
+          subtitle: "Solutions Architect",
+          description:
+            "Leading architecture, development and QA on a system that handles millions of business-critical transactions a month, with security designed in.",
+          bullets: [
+            "Lead the architecture, from proposal to delivery: cloud APIs, web applications and the integrations between them",
+            "Head development and QA, leading a team of 20 developers, QA, business analysts and architects at its peak",
+            "Designed security and privacy in from the start",
+            "Set the API standards the team follows",
+            "Lead design decisions, and present them to executives and boards",
+            "Plan the work, project the spending, coordinate with vendors, mentor developers and take part in hiring",
+            "Write the Terraform for most of the services",
+          ],
+          tags: ["API design", "Security design", "Integration", "Terraform"],
+        },
+        {
+          title: "Agentic Development Platform",
+          slug: "agentic-development-platform",
+          oneLiner: "AI agents draft requirements, stories, code and tests inside a harness, with a person approving.",
+          metrics: [{ value: "~60%", label: "less effort per story" }],
+          subtitle: "Solutions Architect",
+          description:
+            "AI agents draft requirements, user stories, code and tests inside a harness, with a person approving. That cut my team’s effort per story by around 60%.",
+          bullets: [
+            "Built an AI agent harness with my team, where agents draft requirements, user stories, code and test cases",
+            "Created agents, sub-agents and skills for development and QA, and built them into the harness",
+            "Chose a person in the loop over agents that act with no approval: mine act within limits, and improve from every decision people make",
+            "Aimed the harness at fewer errors, less manual work, and letting people do what wasn’t possible before AI",
+            "Designed the guardrails: what an agent must do, and where a person has to decide. They support people, and don’t replace them",
+            "Built a QA harness that drafts test cases, compares the results, and files defects with suggested fixes",
+            "Designed a documentation harness that keeps refining documents from the comments people leave in them",
+            "Trained my team of 20 to use it, and cut the effort per story by around 60%, compared with doing the same work by hand",
+            "What we bring to other clients is the framework itself, now being adopted as an enterprise platform",
+          ],
+          tags: ["Harness engineering", "AI agents", "Human in the loop", "Test automation"],
+        },
+        {
+          title: "Agentic Analytics Platform",
+          slug: "agentic-analytics-platform",
+          oneLiner: "Ask a question about your data, and get an answer that knows what your business terms mean.",
+          status: "In progress",
+          subtitle: "Solutions Architect",
+          description:
+            "Ask a question about your data, and get an answer that knows what your business terms mean.",
+          bullets: [
+            "Building an AI platform that connects to an organization’s data and uses its semantic model to answer questions and raise alerts",
+            "Building an automatic ontology layer, so the answers use the organization’s own business terms",
+            "Working in Microsoft Fabric, with data agents, semantic models and a lakehouse",
+            "Extending the same harness into an AIOps platform",
+          ],
+          tags: ["AI engineering", "Microsoft Fabric", "Fabric data agents", "Semantic models", "Lakehouse", "AIOps"],
+        },
+        {
+          title: "Application Support Harness",
+          slug: "application-support-harness",
+          oneLiner: "AI agents keep public-sector applications up to date, with package updates and code fixes.",
+          metrics: [{ value: "1,000+", label: "fixes applied a month" }],
+          subtitle: "Solutions Architect",
+          description:
+            "AI agents apply over 1,000 package updates and code fixes a month inside a harness, with a person approving what matters, to keep public-sector applications secure and up to date.",
+          bullets: [
+            "Built an AI agent harness for operational support (AMS). It applies over 1,000 routine fixes a month to public-sector applications: package updates, and automated code changes that resolve vulnerabilities",
+            "Kept a person in the loop to approve what matters",
+            "Added portfolio management across the applications it supports",
+          ],
+          tags: ["Harness engineering", "AI agents", "Vulnerability management"],
+        },
+        {
+          title: "Code Fests and RFPs",
+          slug: "code-fests",
+          oneLiner: "Three company teams. One day each. A live demo by the end.",
+          client: "ICBC, BC Assessment and BC Transit",
+          metrics: [
+            { value: "40+", label: "people coached" },
+            { value: "3", label: "one-day code fests" },
+          ],
+          subtitle: "Coach and Solutions Architect",
+          description:
+            "Three company teams. One day each. A live demo by the end.",
+          bullets: [
+            "Coached over 40 people across 3 code fests: ICBC, BC Assessment and BC Transit",
+            "Each one puts everyone in one room with one goal, one day to reach it, and a live demo at the end",
+            "Teach architecture, web development and AI enablement at those events",
+            "Helped win multi-million-dollar requests for proposals (RFPs), as one of the writers",
+          ],
+          tags: ["Coaching", "AI enablement", "RFPs"],
+        },
+      ],
+    },
+    {
+      title: "Intermediate Full Stack Developer",
+      company: "CGI Information Systems and Management Consultants",
+      shortName: "CGI",
+      clients: "the Ministry of Health and the Ministry of Social Development",
+      description:
+        "I worked as a full stack developer at CGI Information Systems and Management Consultants.",
+      startDate: "Mar 2024",
+      endDate: "Dec 2025",
+      type: "fulltime",
+      isPersonalProject: false,
+      projects: [
+        {
           title: "MEDIS Platform",
+          slug: "medis-platform",
+          oneLiner: "Financial reporting for the Ministry of Health.",
+          client: "Ministry of Health",
+          metrics: [
+            { value: "2 h", label: "of daily data entry removed" },
+          ],
           subtitle: "Full Stack Developer",
           description:
             "Modernized financial reporting systems for the Ministry of Health.",
           bullets: [
-            "Spearheaded development of a Vue and Express.js-based financial data extraction tool for the Ministry of Health (HLTH), automating secure data exports from data warehouses to Excel reports and eliminating 2 hours of daily data entry and validation.",
-            "Built a new Vue and Express.js-based Role-Based Access Control service for Ministry of Health, where Ministry admins can assign roles for Health Authority employees across BC",
-            "Defined a new PostgreSQL schema for storing user roles in said application and coded new RESTful APIs using Node.js, enabling external services and admin users access to create, read, update, and delete roles ",
-            "Collaborated with cross-functional team to modernize HLTH's Excel-based financial reporting processes to create a more user-friendly experience, utilizing webforms and automated data pipelines to streamline data flow, save time and eliminate potential data leaks",
+            "Led development of a Vue and Express.js tool that produces financial Excel reports securely and automatically, eliminating 2 hours of daily data entry and validation",
+            "Built a role-based access control service in Vue and Express.js, for Health Authority employees across BC",
+            "Designed the PostgreSQL database and the Node.js REST APIs behind it",
+            "Worked with a cross-functional team to modernize Excel-based financial reporting with web forms and automated data pipelines, so it is easier to use, faster and more secure",
           ],
           tags: [
-            "Vue",
+            "Vue.js",
+            "Node.js",
             "Express.js",
             "PostgreSQL",
             "Tailwind CSS",
@@ -231,31 +411,34 @@ export const config: Config = {
         },
         {
           title: "AMS Operational Support",
+          slug: "ams-operational-support",
+          client: "Ministry of Health",
           subtitle: "Platform Developer",
           description:
-            "Operational support for TypeScript and Java-based applications at the Ministry of Health.",
+            "Kept the Ministry of Health’s applications running, within their service level agreement (SLA).",
           bullets: [
-            "Handled operational support for HLTH's OpenShift and AWS-based applications, ensuring SLA compliance with a 98.9% uptime",
-            "Orchestrated Node.js applications deployment on Kubernetes (OpenShift), wrote multi-stage Dockerfiles to reduce image size",
-            "Implemented Horizontal Pod Autoscaler (HPA), configured Routes, Services, Network Policies, ConfigMaps, Secrets, and Deployments on OpenShift",
-            "Configured Hashicorp Vault for secure secrets management",
-            "Wrote Helm charts for applications",
-            "Deployed and configured Patroni clusters for PostgreSQL databases, ensuring high availability and data consistency",
-            "Deployed and configured MinIO object storage for S3 compatible storage",
-            "Designed and implemented CI/CD pipelines, utilizing GitHub Actions and Docker to build and deploy Node.js applications to a Kubernetes platform (OpenShift)",
-            "Implemented monitoring and alerts with Sysdig",
+            "Handled operational support for the Ministry of Health’s applications, meeting the service level agreement (SLA)",
+            "Handled outages, and set up monitoring and alerts",
+            "Deployed Node.js applications on Kubernetes with Helm charts, and cut image sizes with multi-stage Docker builds",
+            "Worked on scaling, security and high availability for those deployments",
+            "Designed and built the CI/CD pipelines with GitHub Actions and Docker",
           ],
           tags: [
+            "TypeScript",
             "Node.js",
+            "Kubernetes",
             "OpenShift",
+            "Helm",
             "AWS",
             "Docker",
-            "Sysdig",
+            "PostgreSQL",
             "GitHub Actions",
           ],
         },
         {
           title: "Web-based Test Automation",
+          slug: "test-automation",
+          client: "Ministry of Social Development",
           subtitle: "QA and Platform Developer",
           description:
             "Web-based test automation for the Ministry of Social Development and Poverty Reduction.",
@@ -264,13 +447,14 @@ export const config: Config = {
             "Maintained Helm charts for the platform, ensuring smooth deployment and updates",
             "Implemented CI pipelines with Jenkins to automate regression testing processes",
           ],
-          tags: ["Playwright", "TypeScript", "Node.js", "Jenkins"],
+          tags: ["Playwright", "TypeScript", "Node.js", "Helm", "Jenkins"],
         },
       ],
     },
     {
       title: "Full Stack Developer",
       company: "Government of British Columbia",
+      shortName: "Government of BC",
       description:
         "I worked as a full stack developer for the WorkBC branch of the Ministry of Social Development and Poverty Reduction.",
       startDate: "Jan 2023",
@@ -280,6 +464,10 @@ export const config: Config = {
       projects: [
         {
           title: "WorkBC Wage Subsidy",
+          slug: "workbc-wage-subsidy",
+          metrics: [
+            { value: "85%", label: "unit test coverage on the Express.js APIs" },
+          ],
           subtitle: "Full Stack Developer",
           description:
             "Grant management system for the WorkBC Wage Subsidy program.",
@@ -287,12 +475,16 @@ export const config: Config = {
             "Coded a grant management web application in React and Express.js to support the Wage Subsidy initiative, enabling BC business owners to apply and receive subsidies for their employees post-COVID19",
             "Implemented UI/UX flow for the grant management web application",
             "Wrote Jest unit tests for Express.js APIs, achieving 85% coverage",
-            "Implemented a queue based email sending system from scratch to send emails notifications to business owners",
+            "Implemented OAuth 2.0 with Keycloak on a Node.js API, allowing businesses in BC to log in with their BCeID and BC Services Card",
+            "Implemented a queue-based email sending system from scratch to send email notifications to business owners",
+            "Used that queue to run automated feedback surveys for WorkBC clients, and worked with University of Saskatchewan researchers on A/B testing them",
           ],
           tags: [
             "React",
             "Express.js",
             "PostgreSQL",
+            "Node.js",
+            "Keycloak",
             "Node-Cron",
             "Tailwind CSS",
             "TypeScript",
@@ -301,18 +493,24 @@ export const config: Config = {
         },
         {
           title: "WorkBC Mobile App",
+          slug: "workbc-mobile-app",
+          metrics: [
+            { value: "−70%", label: "hot reload time" },
+            { value: "−25%", label: "RAM usage" },
+          ],
           subtitle: "Full Stack Developer",
           description: "Mobile application for public access to WorkBC Services",
           bullets: [
-            "Upgraded WorkBC mobile app to React-Native 0.64 from React-Native 0.59 (React 18 from React 16),  resulting in a 40% increase in Time-to-Initiative, a 25% decrease in RAM usage and a 70% decrease in hot reload time",
+            "Upgraded the WorkBC mobile app from React Native 0.59 to 0.64, cutting RAM usage by 25% and hot reload time by 70%",
           ],
-          tags: ["React-Native", "React", "JavaScript"],
+          tags: ["React Native", "React", "JavaScript"],
         },
       ],
     },
     {
       title: "Full Stack Developer Co-op",
       company: "Government of British Columbia",
+      shortName: "Government of BC",
       description:
         "I worked as a full stack developer for the Ministry of Social Development and Poverty Reduction.",
       startDate: "Sep 2022",
@@ -322,13 +520,14 @@ export const config: Config = {
       projects: [
         {
           title: "WorkBC Extranet",
+          slug: "workbc-extranet",
           subtitle: "Full Stack Developer",
           description:
             "Extranet for WorkBC staff to manage applications and services",
           bullets: [
             "Developed interactive React components and visual diagrams in a web application for WorkBC contractors, enabling a user-friendly view into Ministry processes",
-            "Developed user-friendly React dashboards for Ministry executives, providing clear, real-time visibility into on-going project statuses to support decision making processes",
-            "Wrote Jest unit tests for React components and GitHub Actions CI/CD pipelines ",
+            "Developed user-friendly React dashboards for Ministry executives, providing clear, real-time visibility into ongoing project statuses to support decision-making",
+            "Wrote Jest unit tests for React components and GitHub Actions CI/CD pipelines",
           ],
           tags: ["React", "JavaScript", "Jest", "GitHub Actions"],
         },
@@ -348,7 +547,7 @@ export const config: Config = {
         startDate: "2019",
         endDate: "2026",
         description:
-          "Hired for full-time position in second-year, completed Bachelor degree part-time.",
+          "Hired full-time while still in school, then finished the degree part-time.",
         logo: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR6be0mte8xp1mx9Dj_UWWwdPyxuGNrhW0MmQ&s",
       },
     ],
@@ -401,7 +600,7 @@ export const config: Config = {
     subtitle: "This is what the peeps say about me",
     items: [
       {
-        name: " Rafael Solorzano",
+        name: "Rafael Solorzano",
         image:
           "https://booleanstrings.com/2021/10/06/linkedin-profile-seo-how-to-be-found/",
         title: "Senior Software Engineer",
@@ -484,38 +683,33 @@ export const config: Config = {
     ],
   },
 
-  // ── Reading ───────────────────────────────────────────────────────────────
-
-  reading: {
-    title: "currently reading",
-    subtitle: "A small public bookshelf. Not curated for taste — just whatever is open on my desk right now.",
-    items: [
-      {
-        tag: "Reading" as const,
-        title: "Designing Data-Intensive Applications",
-        by: "Martin Kleppmann",
-        note: "Chapter on distributed systems consensus has been a recurring reference at work.",
-      },
-      {
-        tag: "Recent" as const,
-        title: "Patroni operations playbook",
-        by: "Internal docs",
-        note: "Notes from running Patroni for a Ministry-scale Postgres cluster.",
-      },
-      {
-        tag: "Bookmarked" as const,
-        title: "The Twelve-Factor App",
-        by: "Adam Wiggins",
-        note: "Still the cleanest baseline I hand to junior devs joining the team.",
-      },
-      {
-        tag: "Listening" as const,
-        title: "Software Engineering Daily",
-        by: "Podcast",
-        note: "Long-form ops & infra interviews on the commute.",
-      },
-    ],
-  },
+  stackGroups: [
+    {
+      title: "AI engineering",
+      items: ["Harness engineering", "AI agents", "Human in the loop", "LLMs (Claude, OpenAI)", "RAG", "LLM evals", "Microsoft Foundry"],
+    },
+    {
+      title: "Architecture and analytics",
+      items: ["API design", "Security design", "Microsoft Fabric", "Fabric data agents", "Semantic models", "Lakehouse"],
+    },
+    {
+      title: "Cloud and platform",
+      items: ["Azure", "AWS", "Terraform", "OpenShift", "Kubernetes", "Docker", "Helm", "Vault"],
+    },
+    {
+      title: "Services and data",
+      items: [".NET 10", "ASP.NET Core Web API", "Minimal APIs", "Node.js", "Express.js", "PostgreSQL", "FastAPI", "Laravel"],
+    },
+    {
+      title: "Interface",
+      items: ["TypeScript", "React", "Next.js", "Vue.js", "React Native", "Tailwind CSS"],
+    },
+    {
+      title: "Quality and operations",
+      items: ["Playwright", "Jest", "GitHub Actions", "Jenkins", "Sysdig"],
+    },
+  ],
+  alsoUse: [".NET", ".NET 10", "ASP.NET Core Web API", "Minimal APIs", "Azure", "LLMs (Claude, OpenAI)", "RAG", "LLM evals", "Microsoft Foundry", "Vault", "Sysdig"],
 
   // ── Contact ───────────────────────────────────────────────────────────────
 
@@ -526,4 +720,30 @@ export const config: Config = {
     buttonText: "Contact Me",
     buttonLink: "mailto:nguyenphamswork@gmail.com",
   },
+
+  contactRoutes: [
+    {
+      audience: "Hiring, or have a project?",
+      pitch: "I’m currently hired at CGI, and my inbox is open.",
+      action: {
+        label: "nguyenphamswork@gmail.com",
+        email: {
+          subject: "Some work for you",
+          body: "Hi Brian,\n\nThe work:\nThe problem behind it:\nThe team:\n\n",
+        },
+      },
+    },
+    {
+      audience: "Student or in co-op?",
+      pitch: "I got hired full-time while still in school.",
+      action: {
+        label: "Ask me how",
+        email: {
+          subject: "Question from a student",
+          body: "Hi Brian,\n\nI'm studying:\nMy question: What was on your résumé before your first co-op?\n\n",
+        },
+      },
+    },
+    { audience: "Worked together?", action: { label: "Find me on LinkedIn", href: LINKEDIN } },
+  ],
 };

@@ -1,51 +1,167 @@
-"use client";
-import { useState, useEffect } from "react";
-import Topbar from "@/components/topbar";
-import HeroSection from "@/components/hero-section";
-import SkillsSection from "@/components/skills-section";
-import ExperienceSection from "@/components/experience-section";
-import StackSection from "@/components/stack-section";
-import ReadingSection from "@/components/reading-section";
-import QuoteSection from "@/components/quote-section";
-import ContactSection from "@/components/contact-section";
-import CmdK from "@/components/cmd-k";
-import { useReveal } from "@/hooks/use-reveal";
+import type { Metadata } from "next";
+import Link from "next/link";
+import Badge from "@/components/badge";
+import ExternalLink from "@/components/external-link";
+import Result from "@/components/result";
+import { config } from "@/config";
+import { emailLink, mailto } from "@/lib/contact";
+import { getCaseStudy, roles, yearSpan } from "@/lib/work";
 
-function AsciiBar() {
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+const [city, region] = config.location.split(", ");
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: config.fullName,
+  alternateName: `${config.name} Pham`,
+  url: config.siteUrl,
+  jobTitle: config.jobTitle,
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: city,
+    addressRegion: region,
+    addressCountry: "CA",
+  },
+  alumniOf: config.education.items.map(({ school }) => ({
+    "@type": "CollegeOrUniversity",
+    name: school,
+  })),
+  sameAs: [config.social.github.url, config.social.githubOrg.url, config.social.linkedin.url],
+};
+
+const jobs = roles.filter(({ isPersonalProject }) => !isPersonalProject);
+const [current] = jobs;
+const client = current.projects?.[0].client;
+const projectCount = roles.flatMap(({ projects = [] }) => projects).length;
+const coreStack = new Intl.ListFormat("en-CA").format(config.coreStack);
+
+function Intro() {
   return (
-    <div className="ascii wrap">
-      {"—".repeat(400)}
-    </div>
+    <header id="top" className="md:min-h-60 md:pr-52 beside:min-h-0 beside:pr-0">
+      <h1>{config.name} Pham</h1>
+      <p className="mt-1.5 text-[1.2rem] leading-snug font-bold md:text-[1.375rem]">{config.hero.tagline}</p>
+      <p className="font-semibold">
+        {current.shortName}, {config.location}. {client && `Client: ${client}.`}
+      </p>
+      <p className="mt-4 max-w-[40rem]">{config.hero.subtitle}</p>
+      <p className="mt-4 max-w-[40rem]">
+        <strong>Works with</strong> {coreStack}.{" "}
+        <Link className="link" href="/simple#skills">
+          Full list
+        </Link>
+      </p>
+      <p className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 font-semibold max-md:text-base md:gap-x-5">
+        <a className="btn max-md:px-3" href={mailto}>
+          Email me
+        </a>
+        {config.hero.resume && (
+          <ExternalLink className="link py-2" href={config.hero.resume}>
+            Résumé
+          </ExternalLink>
+        )}
+        <ExternalLink className="link py-2" href={config.social.linkedin.url}>
+          LinkedIn
+        </ExternalLink>
+        <ExternalLink className="link py-2" href={config.social.github.url}>
+          GitHub
+        </ExternalLink>
+      </p>
+    </header>
+  );
+}
+
+function Work() {
+  return (
+    <section aria-labelledby="work">
+      <h2 id="work" className="section-title">
+        Work
+      </h2>
+      <ul>
+        {config.featured.map((slug) => {
+          const project = getCaseStudy(slug)?.project;
+          if (!project) return null;
+          const [result] = project.metrics ?? [];
+          return (
+            <li key={slug} className="grid gap-x-6 gap-y-1 border-b border-rule py-4 md:grid-cols-[8.5rem_minmax(0,1fr)]">
+              <div className="md:order-last">
+                <h3>
+                  <Link className="link" href={`/work/${slug}`}>
+                    {project.title}
+                  </Link>
+                </h3>
+                <p className="mt-0.5">{project.oneLiner}</p>
+              </div>
+              {result ? <Result {...result} /> : <p className="text-base text-dim">{project.status}</p>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2">
+        <Link className="link inline-block py-2" href="/simple#projects">
+          All {projectCount} projects
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function Jobs() {
+  return (
+    <section aria-labelledby="jobs">
+      <h2 id="jobs" className="section-title">
+        Jobs
+      </h2>
+      <ul>
+        {jobs.map((job) => (
+          <li key={job.startDate} className="flex justify-between gap-x-4 border-b border-rule py-2.5 max-md:flex-col">
+            <span>
+              {job.title}
+              {job.officialTitle && <span className="text-base text-dim"> (officially {job.officialTitle})</span>},{" "}
+              {job.shortName ?? job.company}
+            </span>
+            <span className="whitespace-nowrap text-dim">{yearSpan(job)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Contact() {
+  return (
+    <section aria-labelledby="contact">
+      <h2 id="contact" className="section-title">
+        Contact
+      </h2>
+      <ul className="mt-4 space-y-2">
+        {config.contactRoutes.map(({ audience, pitch, action }) => (
+          <li key={audience}>
+            {audience} {pitch}{" "}
+            {"email" in action ? (
+              <a className="link wrap-anywhere" href={emailLink(action.email)}>
+                {action.label}
+              </a>
+            ) : (
+              <ExternalLink href={action.href}>{action.label}</ExternalLink>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
 export default function Home() {
-  const [ck, setCk] = useState(false);
-  useReveal();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCk((o) => !o);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   return (
-    <>
-      <Topbar onCmd={() => setCk(true)} />
-      <HeroSection />
-      <AsciiBar />
-      <SkillsSection />
-      <ExperienceSection />
-      <StackSection />
-      <ReadingSection />
-      <QuoteSection />
-      <ContactSection />
-      <CmdK open={ck} onClose={() => setCk(false)} />
-    </>
+    <main className="column relative pt-7 md:pt-18">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+      <Badge arrives className="max-md:-mt-7" />
+      <Intro />
+      <Work />
+      <Jobs />
+      <Contact />
+    </main>
   );
 }

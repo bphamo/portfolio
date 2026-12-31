@@ -1,0 +1,46 @@
+import type { Metadata, Viewport } from "next";
+import { Radio_Canada, Radio_Canada_Big } from "next/font/google";
+import AnalyticsConsent from "@/components/analytics-consent";
+import { config } from "@/config";
+import "./globals.css";
+
+// Drawn for Canada's public broadcaster, which suits work for its public service.
+const big = Radio_Canada_Big({ subsets: ["latin"], weight: "700", variable: "--font-big" });
+const text = Radio_Canada({ subsets: ["latin"], variable: "--font-text" });
+
+const title = `${config.name} Pham, ${config.jobTitle.toLowerCase()}`;
+const description = `${config.jobTitle} in ${config.location}. Cloud modernization, APIs and AI engineering for public services and healthcare, from proposal to delivery.`;
+
+export const metadata: Metadata = {
+  metadataBase: new URL(config.siteUrl),
+  title: { default: title, template: `%s | ${config.name} Pham` },
+  description,
+  openGraph: {
+    type: "website",
+    // Resolves to the address of each page.
+    url: "./",
+    siteName: `${config.name} Pham`,
+    locale: "en_CA",
+    title,
+    description,
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f3ea" },
+    { media: "(prefers-color-scheme: dark)", color: "#17162b" },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en-CA" className={`${big.variable} ${text.variable}`}>
+      <body>
+        {children}
+        <AnalyticsConsent />
+      </body>
+    </html>
+  );
+}

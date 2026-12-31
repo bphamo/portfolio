@@ -37,6 +37,13 @@ const client = current.projects?.[0].client;
 const projectCount = roles.flatMap(({ projects = [] }) => projects).length;
 const coreStack = new Intl.ListFormat("en-CA").format(config.coreStack);
 
+/** Kept in one piece where it fits, so its underline doesn't break across lines. */
+function ContactLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const props = { className: "link inline-block max-w-full wrap-anywhere", href, children };
+  if (href.startsWith("/")) return <Link {...props} />;
+  return href.startsWith("http") ? <ExternalLink {...props} /> : <a {...props} />;
+}
+
 function Intro() {
   return (
     <header id="top" className="md:min-h-60 md:pr-52 beside:min-h-0 beside:pr-0">
@@ -68,6 +75,9 @@ function Intro() {
           GitHub
         </ExternalLink>
       </p>
+      <p className="mt-2 text-base">
+        Student or in co-op? <ContactLink href="#contact">Ask me how I got hired</ContactLink>
+      </p>
     </header>
   );
 }
@@ -92,17 +102,21 @@ function Work() {
                   </Link>
                 </h3>
                 <p className="mt-0.5">{project.oneLiner}</p>
+                <p className="text-base text-dim">{project.tags?.slice(0, 4).join(", ")}</p>
               </div>
               {result ? <Result {...result} /> : <p className="text-base text-dim">{project.status}</p>}
             </li>
           );
         })}
       </ul>
-      <p className="mt-2">
-        <Link className="link inline-block py-2" href="/simple#projects">
+      <div className="mt-2 flex flex-wrap justify-between gap-x-6 *:py-2">
+        <Link className="link" href="/simple#projects">
           All {projectCount} projects
         </Link>
-      </p>
+        <p className="print:hidden">
+          Planning work like this? <ContactLink href={mailto}>Email me</ContactLink>
+        </p>
+      </div>
     </section>
   );
 }
@@ -136,15 +150,15 @@ function Contact() {
         Contact
       </h2>
       <ul className="mt-4 space-y-2">
-        {config.contactRoutes.map(({ audience, pitch, action }) => (
+        {config.contactRoutes.map(({ audience, pitch, action, seeMy }) => (
           <li key={audience}>
             {audience} {pitch}{" "}
-            {"email" in action ? (
-              <a className="link wrap-anywhere" href={emailLink(action.email)}>
-                {action.label}
-              </a>
-            ) : (
-              <ExternalLink href={action.href}>{action.label}</ExternalLink>
+            <ContactLink href={"email" in action ? emailLink(action.email) : action.href}>{action.label}</ContactLink>
+            {seeMy && (
+              <>
+                {" or see my "}
+                <ContactLink href={seeMy.href}>{seeMy.label}</ContactLink>
+              </>
             )}
           </li>
         ))}

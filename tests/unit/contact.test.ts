@@ -17,6 +17,13 @@ describe("emailLink", () => {
 });
 
 describe("contact routes", () => {
+  it("quotes the same question to students as their email opens with", () => {
+    for (const { pitch, action } of config.contactRoutes) {
+      const question = pitch?.match(/“(.+)”/)?.[1];
+      if (question && "email" in action) expect(action.email.body).toContain(question);
+    }
+  });
+
   it("shows the address itself once, for visitors whose browser can't open an email", () => {
     const labels = config.contactRoutes.map(({ action }) => action.label);
     expect(labels.filter((label) => label === config.contactEmail)).toHaveLength(1);

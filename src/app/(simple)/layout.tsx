@@ -8,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function SimpleLayout({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto max-w-[72ch] px-5 py-10 sm:py-16 print:p-0">{children}</main>;
+  return (
+    <div data-tone="white" className="min-h-dvh">
+      <main className="mx-auto max-w-[72ch] px-5 py-10 sm:py-16 print:p-0">{children}</main>
+    </div>
+  );
 }

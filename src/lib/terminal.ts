@@ -8,12 +8,6 @@ export type TerminalResult =
   | { type: "clear" }
   | { type: "print"; lines: string[]; action?: Action };
 
-const NOW = [
-  "shipping RBAC for BC ministries",
-  "running patroni clusters in production",
-  "side-quest: indie SaaS",
-];
-
 const print = (...lines: string[]): TerminalResult => ({ type: "print", lines });
 
 const act = (line: string, action: Action): TerminalResult => ({
@@ -39,11 +33,11 @@ export function runCommand(input: string): TerminalResult {
         "about, contact, gh, li, resume, clear",
       );
     case "whoami":
-      return print("brian.pham, full-stack engineer");
+      return print(`brian.pham, ${config.jobTitle.toLowerCase()}`);
     case "cat":
-      return print(...(arg === "now.txt" ? NOW : ["usage: cat now.txt"]));
+      return print(...(arg === "now.txt" ? config.now : ["usage: cat now.txt"]));
     case "about":
-      return print(`${config.fullName}, full-stack engineer, ${config.location}`);
+      return print(`${config.fullName}, ${config.jobTitle.toLowerCase()}, ${config.location}`);
     case "ls":
       return print(...caseStudies.map(({ slug }) => slug));
     case "open":

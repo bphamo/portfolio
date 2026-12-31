@@ -13,7 +13,7 @@ export default function SimplePage() {
       <header className="mt-6 print:mt-0">
         <h1 className="text-4xl font-bold">{config.fullName}</h1>
         <p className="mt-1 text-dim">
-          {config.location}, {config.availability}
+          {config.jobTitle}, {config.location}, {config.availability}
         </p>
         <p className="mt-3 text-lg">{config.hero.subtitle}</p>
         <ul className="mt-4 flex flex-wrap gap-x-5 *:py-1">
@@ -45,7 +45,11 @@ export default function SimplePage() {
       <h2 className="mt-12 border-b border-line pb-2 text-2xl font-bold">Experience</h2>
       {roles.map((role) => (
         <section key={`${role.title}-${role.startDate}`} className="mt-8">
-          <h3 className="text-xl font-bold">{role.title}</h3>
+          <h3 className="text-xl font-bold">
+            {role.title}
+            {role.officialTitle && ` (officially ${role.officialTitle})`}
+          </h3>
+          {role.clients && <p>Clients: {role.clients.replace(/\bthe /g, "")}</p>}
           <p className="text-dim">
             {[role.company, roleType(role), dateSpan(role)].filter(Boolean).join(", ")}
           </p>

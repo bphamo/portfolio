@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Stamp from "@/components/stamp";
 import { config } from "@/config";
 
 const MESSAGES = {
@@ -28,8 +29,15 @@ export default function CopyEmail() {
   };
 
   return (
-    <button type="button" className="btn mt-8 noscript:hidden" onClick={copy}>
-      <span aria-live="polite">{MESSAGES[status]}</span>
-    </button>
+    <div className="mt-5 flex items-center gap-6 noscript:hidden">
+      <button type="button" className="btn" onClick={copy}>
+        <span aria-live="polite">{MESSAGES[status]}</span>
+      </button>
+      {status === "copied" && (
+        <span aria-hidden="true" className="-rotate-6">
+          <Stamp className="stamp-in px-3 py-1.5 text-2xl uppercase">Got it</Stamp>
+        </span>
+      )}
+    </div>
   );
 }

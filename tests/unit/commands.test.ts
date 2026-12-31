@@ -29,7 +29,7 @@ describe("runCommand", () => {
   });
 
   it("switches to a known theme only", () => {
-    expect(runCommand("theme paper")).toMatchObject({ action: { type: "theme", theme: "paper" } });
+    expect(runCommand("theme carbon")).toMatchObject({ action: { type: "theme", theme: "carbon" } });
     expect(runCommand("theme neon")).not.toHaveProperty("action");
   });
 

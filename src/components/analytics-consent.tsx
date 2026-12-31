@@ -37,7 +37,7 @@ function Question() {
   return (
     <section
       aria-label="Analytics choice"
-      className="banner-in bottom-3 z-30 mx-3 mb-3 flex flex-wrap items-center gap-x-6 gap-y-3 border border-edge bg-bg p-4 sm:max-w-xl print:hidden [@media(height>=44rem)]:sticky"
+      className="banner-in bottom-3 z-30 mx-3 mb-3 flex flex-wrap items-center gap-x-6 gap-y-3 box bg-surface p-4 sm:max-w-xl print:hidden [@media(height>=44rem)]:sticky"
     >
       <p className="flex-1 basis-60 text-base leading-snug">
         Can I count this visit? Vercel Analytics records pages, device type and country, without

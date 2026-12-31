@@ -18,7 +18,7 @@ const person = {
   name: config.fullName,
   alternateName: `${config.name} Pham`,
   url: config.siteUrl,
-  jobTitle: "Full-stack engineer",
+  jobTitle: config.jobTitle,
   address: {
     "@type": "PostalAddress",
     addressLocality: city,
@@ -40,9 +40,9 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }}
       />
       <HeroSection />
-      <SkillsSection />
       <ExperienceSection />
       <QuoteSection />
+      <SkillsSection />
       <StackSection />
       <ReadingSection />
       <ContactSection />

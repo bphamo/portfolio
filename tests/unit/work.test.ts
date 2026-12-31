@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { config } from "@/config";
-import { caseStudies, dateSpan, getCaseStudy, getNextCaseStudy, projectsUsing, roles } from "@/lib/work";
+import { caseStudies, dateSpan, getCaseStudy, getNextCaseStudy, placeOf, projectsUsing, roles } from "@/lib/work";
 
 describe("content", () => {
   it("gives every project page a unique, URL-safe slug", () => {
@@ -16,17 +16,24 @@ describe("content", () => {
     }
   });
 
-  it("only lists tech that at least one project used", () => {
+  it("only shows projects with a result in the intro", () => {
+    for (const slug of config.hero.proof) expect(getCaseStudy(slug)?.project.metrics, slug).toBeDefined();
+  });
+
+  it("only lists tech that a project used, or that is marked as also in use", () => {
     for (const tech of [...config.coreStack, ...config.stackGroups.flatMap(({ items }) => items)]) {
-      expect(projectsUsing(tech), tech).not.toHaveLength(0);
+      const alsoUsed = config.alsoUse.includes(tech);
+      expect(projectsUsing(tech).length > 0, tech).toBe(!alsoUsed);
     }
   });
 
-  it("only shows metrics whose number appears in that project's bullets", () => {
+  it("only shows metrics whose figure appears in that project's bullets", () => {
     for (const project of roles.flatMap((role) => role.projects ?? [])) {
-      const stated = project.bullets.join(" ").match(/\d+(\.\d+)?/g);
+      const stated = project.bullets.join(" ").toLowerCase().match(/\d[\d,]*(\.\d+)?|[a-z]+/g);
       for (const { value } of project.metrics ?? []) {
-        expect(stated, `${project.title}: ${value}`).toContain(value.match(/\d+(\.\d+)?/)?.[0]);
+        // A figure is a number, or a word such as "Millions".
+        const figure = value.match(/\d[\d,]*(\.\d+)?/)?.[0] ?? value.toLowerCase();
+        expect(stated, `${project.title}: ${value}`).toContain(figure);
       }
     }
   });
@@ -37,6 +44,18 @@ describe("roles", () => {
     const personal = roles.map((role) => Boolean(role.isPersonalProject));
     expect(personal).toEqual([...personal].sort());
     expect(roles).toHaveLength(config.projects.length);
+  });
+});
+
+describe("placeOf", () => {
+  const role = { ...roles[0], company: "Long Company Name", shortName: "Short" };
+
+  it("names the client before the employer", () => {
+    expect(placeOf({ ...role, clients: "a client" })).toBe("For a client, through Short");
+  });
+
+  it("names the employer when there was no client", () => {
+    expect(placeOf({ ...role, clients: undefined })).toBe("Long Company Name");
   });
 });
 

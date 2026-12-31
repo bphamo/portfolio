@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import ContactPrompt from "@/components/contact-prompt";
+import { config } from "@/config";
+import { emailLink } from "@/lib/actions";
 import { caseStudies, dateSpan, getCaseStudy, getNextCaseStudy, roleType } from "@/lib/work";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -36,67 +38,100 @@ export default async function WorkPage({ params }: Props) {
   const study = getCaseStudy(slug);
   if (!study) notFound();
 
-  const { project, role } = study;
+  const { project, role, paper } = study;
   const next = getNextCaseStudy(slug);
+  const subject = `About ${project.title}`;
   const facts = [
-    { term: "role", detail: project.subtitle },
-    { term: "with", detail: role.company },
-    { term: "when", detail: `${dateSpan(role)}, ${roleType(role)}` },
-    { term: "built with", detail: project.tags?.join(", ") },
+    { term: "Role", detail: project.subtitle },
+    project.client
+      ? { term: "Client", detail: project.client }
+      : { term: "With", detail: role.shortName ?? role.company },
+    { term: "When", detail: `${dateSpan(role)}, ${roleType(role)}` },
+    { term: "Skills", detail: project.tags?.join(", ") },
   ].filter(({ detail }) => detail);
 
   return (
-    <article className="wrap pt-8 lg:pt-12">
-      <Link href="/#work" className="link inline-flex min-h-11 items-center font-mono text-sm text-dim hover:text-fg">
-        All work
-      </Link>
-
-      <header className="mt-6 lg:mt-10">
-        <h1>
-          <ViewTransition name={`work-${slug}`} share="morph" default="none">
-            <span className="display inline-block text-4xl sm:text-6xl lg:text-7xl">{project.title}</span>
-          </ViewTransition>
-        </h1>
-        <p className="mt-6 max-w-[50ch] text-xl text-dim sm:text-2xl">{project.description}</p>
+    <article>
+      <header data-tone={paper}>
+        <div className="wrap pt-4 pb-10 lg:pt-4 lg:pb-10">
+          <div className="flex flex-wrap justify-between gap-x-6">
+            <Link href="/#work" className="link inline-flex min-h-11 items-center font-semibold">
+              All work
+            </Link>
+            <p className="flex gap-x-6">
+              <a className="link inline-flex min-h-11 items-center font-semibold" href={emailLink({ subject })}>
+                Email me
+              </a>
+              {config.hero.resume && (
+                <a
+                  className="link inline-flex min-h-11 items-center font-semibold lg:hidden"
+                  href={config.hero.resume}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Résumé (PDF)
+                </a>
+              )}
+            </p>
+          </div>
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-x-12 gap-y-7">
+            <div className="min-w-0 flex-1 basis-[30rem] max-sm:basis-full">
+              <h1>
+                <ViewTransition name={`work-${slug}`} share="morph" default="none">
+                  <span className="display inline-block text-4xl sm:text-6xl lg:text-7xl">{project.title}</span>
+                </ViewTransition>
+              </h1>
+              <p className="mt-3 max-w-[48ch] text-lg sm:text-2xl sm:leading-snug">{project.description}</p>
+            </div>
+            {project.metrics && (
+              <dl className="flex flex-wrap gap-x-10 gap-y-5 text-stamp">
+                {project.metrics.map(({ value, label }) => (
+                  <div key={label} className="flex w-min min-w-[20ch] flex-col-reverse justify-end">
+                    <dt className="mt-1 text-base leading-snug font-semibold">{label}</dt>
+                    <dd className="display text-5xl whitespace-nowrap sm:text-7xl">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+          <dl className="box mt-8 grid overflow-hidden bg-surface max-lg:divide-y-[2.5px] lg:grid-cols-[auto_auto_auto_minmax(0,1fr)] lg:divide-x-[2.5px] divide-line">
+            {facts.map(({ term, detail }) => (
+              <div key={term} className="px-5 py-2.5 max-lg:flex max-lg:items-baseline max-lg:gap-4">
+                <dt className="text-sm text-dim max-lg:w-16 max-lg:shrink-0">{term}</dt>
+                <dd className="font-semibold">{detail}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </header>
 
-      <div className="mt-12 grid gap-x-10 gap-y-12 border-t border-line pt-10 lg:mt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <dl className="grid grid-cols-2 gap-6 self-start lg:sticky lg:top-24 lg:grid-cols-1">
-          {facts.map(({ term, detail }) => (
-            <div key={term}>
-              <dt className="font-mono text-sm text-dim">{term}</dt>
-              <dd className="max-w-[32ch]">{detail}</dd>
+      <div data-tone="white" className="sheet">
+        <div className="wrap py-12 lg:py-14">
+          <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <div className="self-start lg:sticky lg:top-28">
+              <h2 className="display text-4xl sm:text-5xl">What I did</h2>
             </div>
-          ))}
-        </dl>
-
-        <div>
-          {project.metrics && (
-            <dl className="mb-14 flex flex-wrap gap-x-16 gap-y-8">
-              {project.metrics.map(({ value, label }) => (
-                <div key={label} className="flex max-w-[24ch] flex-col-reverse justify-end">
-                  <dt className="mt-2 text-dim">{label}</dt>
-                  <dd className="display text-5xl text-accent sm:text-7xl">{value}</dd>
-                </div>
+            <ul className="divide-y-[2.5px] divide-line text-lg sm:text-xl">
+              {project.bullets.map((bullet) => (
+                <li key={bullet} className="py-6 first:pt-0 last:pb-0">
+                  <p className="max-w-[62ch]">{bullet}</p>
+                </li>
               ))}
-            </dl>
-          )}
-          <h2 className="display text-2xl">what I did</h2>
-          <ul className="mt-6 divide-y divide-line border-y border-line text-lg">
-            {project.bullets.map((bullet) => (
-              <li key={bullet} className="max-w-[68ch] py-5">
-                {bullet}
-              </li>
-            ))}
-          </ul>
-          <ContactPrompt subject={`About ${project.title}`} />
+            </ul>
+          </div>
         </div>
       </div>
 
-      <nav aria-label="Next project" className="mt-20 mb-16 border-t border-line lg:mt-28 lg:mb-24">
-        <Link href={`/work/${next.slug}`} className="group block py-10">
-          <span className="font-mono text-sm text-dim">next project</span>
-          <span className="display mt-2 block text-3xl transition-colors duration-150 group-hover:text-accent sm:text-5xl">
+      <div data-tone="top" className="sheet">
+        <div className="wrap pt-4 pb-20 lg:pt-12 lg:pb-32">
+          <ContactPrompt subject={subject} />
+        </div>
+      </div>
+
+      <nav aria-label="Next project" data-tone={next.paper} className="sheet">
+        <Link href={`/work/${next.slug}`} className="group wrap block py-12 lg:py-16">
+          <span className="text-xl">Next project</span>
+          <span className="display mt-2 block text-5xl underline decoration-transparent decoration-[0.06em] underline-offset-[0.14em] transition-colors duration-150 group-hover:decoration-fg sm:text-6xl lg:text-7xl">
             {next.project.title}
           </span>
         </Link>

@@ -1,27 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible_Next, JetBrains_Mono } from "next/font/google";
+import { Radio_Canada, Radio_Canada_Big } from "next/font/google";
 import AnalyticsConsent from "@/components/analytics-consent";
 import { config } from "@/config";
 import { themeScript } from "@/lib/theme";
 import "./globals.css";
 
-const mono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains",
-  // The default is Arial at 135%, which overflows. System monospace fonts have
-  // almost the same width.
-  adjustFontFallback: false,
-});
+// Drawn for Canada's public broadcaster, which suits work for its public service.
+const big = Radio_Canada_Big({ subsets: ["latin"], weight: "700", variable: "--font-big" });
+const text = Radio_Canada({ subsets: ["latin"], variable: "--font-text" });
 
-const sans = Atkinson_Hyperlegible_Next({
-  subsets: ["latin"],
-  variable: "--font-atkinson",
-  // Next has no metrics for this font, so it can't size a fallback to match.
-  adjustFontFallback: false,
-});
-
-const title = `${config.name} Pham, full-stack engineer`;
-const description = `Full-stack engineer in ${config.location}, building digital public services for government and healthcare.`;
+const title = `${config.name} Pham, ${config.jobTitle.toLowerCase()}`;
+const description = `${config.jobTitle} in ${config.location}, proposing, designing and delivering modernization, cloud APIs and AI agents for public services and healthcare.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.siteUrl),
@@ -40,16 +29,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0d0c0a",
+  themeColor: "#ffe45c",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en-CA"
-      data-theme="dark"
+      data-theme="canary"
       data-scroll-behavior="smooth"
-      className={`${mono.variable} ${sans.variable}`}
+      className={`${big.variable} ${text.variable}`}
       suppressHydrationWarning
     >
       <head>

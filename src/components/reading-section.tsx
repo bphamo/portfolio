@@ -5,16 +5,16 @@ export default function ReadingSection() {
   const { items, title, subtitle } = config.reading;
 
   return (
-    <Section id="reading" index="04" title={title} lead={subtitle}>
-      <ul className="divide-y divide-line border-y border-line">
+    <Section id="reading" tone="green" title={title} lead={subtitle}>
+      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (
-          <li key={item.title} className="grid gap-x-8 gap-y-1 py-6 sm:grid-cols-[7rem_minmax(0,1fr)]">
-            <p className="font-mono text-sm text-dim sm:pt-1">{item.tag.toLowerCase()}</p>
-            <div>
-              <h3 className="text-lg font-bold">{item.title}</h3>
-              <p className="text-dim">{item.by}</p>
-              <p className="mt-2 max-w-[58ch]">{item.note}</p>
-            </div>
+          <li key={item.title} className="box flex flex-col bg-surface p-6">
+            <p className="self-start rounded-full bg-green px-3 py-0.5 text-base font-semibold text-ink">
+              {item.tag}
+            </p>
+            <h3 className="mt-6 text-2xl leading-tight font-bold">{item.title}</h3>
+            <p className="mt-1 text-dim">{item.by}</p>
+            <p className="mt-6">{item.note}</p>
           </li>
         ))}
       </ul>

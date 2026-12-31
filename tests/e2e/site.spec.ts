@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const PAGES = ["/", "/work/medis-platform", "/simple", "/missing"];
-const THEMES = ["dark", "paper", "terminal"];
+const THEMES = ["canary", "pink", "carbon"];
 
 const setStorage = (page: Page, values: Record<string, string>) =>
   page.addInitScript((entries) => {
@@ -88,7 +88,7 @@ test("content is readable without JavaScript", async ({ browser }) => {
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("log")).toContainText("full-stack engineer");
+  await expect(page.getByRole("log")).toContainText("solutions architect");
   await expect(page.getByRole("link", { name: /MEDIS Platform/ }).first()).toBeVisible();
   // Nothing that needs scripts to work is offered.
   await expect(page.getByRole("button")).toHaveCount(0);
@@ -108,11 +108,11 @@ test("a project opens from the home page and leads to the next one", async ({ pa
 test("every visitor has a direct way to get in touch", async ({ page }) => {
   await page.goto("/");
   const contact = page.locator("#contact");
-  await expect(contact.getByRole("link", { name: "Email me about a role" })).toHaveAttribute(
+  await expect(contact.getByRole("link", { name: "Email me about the work" })).toHaveAttribute(
     "href",
-    /^mailto:.+subject=A%20role/,
+    /^mailto:.+subject=Some%20work/,
   );
-  await expect(contact.getByRole("link", { name: "Ask me a question" })).toHaveAttribute(
+  await expect(contact.getByRole("link", { name: "Email me a question" })).toHaveAttribute(
     "href",
     /^mailto:.+subject=Question/,
   );
@@ -128,11 +128,41 @@ test("every visitor has a direct way to get in touch", async ({ page }) => {
   );
 });
 
+test("a project shows its result and the work before any scrolling", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the laptop view is the one that hid them");
+  for (const [slug, result] of [
+    ["icbc-modernization", "20"],
+    ["medis-platform", "2 h"],
+  ]) {
+    await page.goto(`/work/${slug}`);
+    await expect(page.getByText(result, { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator("article li").first()).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.getByRole("banner").getByRole("link", { name: "Résumé" })).toBeVisible();
+});
+
+test("the email address stays on one line", async ({ page }) => {
+  await page.goto("/");
+  const lines = await page.locator(".headline-email").evaluate((link) => {
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    return range.getClientRects().length;
+  });
+  expect(lines).toBe(1);
+});
+
+test("a former coworker can jump to their card", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "every card is in view on a laptop");
+  await page.goto("/");
+  await page.getByRole("link", { name: "We’ve worked together", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Connect on LinkedIn" })).toBeInViewport();
+});
+
 test("students can jump to their card from the intro and the co-op job", async ({ page }) => {
-  for (const name of ["Student or in co-op? Ask me how I started", /^Applying for a co-op/]) {
+  for (const name of ["Ask me how", /^Applying for a co-op/]) {
     await page.goto("/");
     await page.getByRole("link", { name }).click();
-    await expect(page.getByRole("link", { name: "Ask me a question" })).toBeInViewport();
+    await expect(page.getByRole("link", { name: "Email me a question" })).toBeInViewport();
   }
 });
 
@@ -140,7 +170,7 @@ test("the contact link works again after scrolling away", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const link = page.getByRole("banner").getByRole("link", { name: "contact" });
-  const heading = page.getByRole("heading", { name: "let's talk" });
+  const heading = page.getByRole("heading", { name: "Let’s talk" });
   await link.click();
   await expect(heading).toBeInViewport();
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -154,12 +184,12 @@ test("the contact link works again after scrolling away", async ({ page }) => {
 
 test("Back returns to the home page after following the student link", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: /^Student or in co-op/ }).click();
+  await page.getByRole("link", { name: "Ask me how" }).click();
   await expect(page).toHaveURL("/#students");
   await page.getByRole("link", { name: "Plain version" }).click();
   await expect(page).toHaveURL("/simple");
   await page.goBack();
-  await expect(page.getByRole("heading", { name: "let's talk" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Let’s talk" })).toBeVisible();
 });
 
 test("the email address fits a small phone without the web font", async ({ page }) => {
@@ -174,7 +204,7 @@ test("the email address fits a small phone without the web font", async ({ page 
 
 test("the menu filters, runs with the keyboard and returns focus", async ({ page }) => {
   await page.goto("/");
-  const trigger = page.getByRole("button", { name: /^menu/ });
+  const trigger = page.getByRole("button", { name: /^Menu/ });
   await trigger.click();
   const search = page.getByRole("combobox");
   await expect(search).toBeFocused();
@@ -202,17 +232,17 @@ test("the menu filters, runs with the keyboard and returns focus", async ({ page
 test("the open menu has no accessibility violations", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await page.getByRole("button", { name: /^menu/ }).click();
+  await page.getByRole("button", { name: /^Menu/ }).click();
   const { violations } = await new AxeBuilder({ page }).include("#command-palette").analyze();
   expect(violations.map(({ id, nodes }) => `${id}: ${nodes[0].html}`)).toEqual([]);
 });
 
 test("the menu reaches a section from a project page", async ({ page }) => {
   await page.goto("/work/medis-platform");
-  await page.getByRole("button", { name: /^menu/ }).click();
+  await page.getByRole("button", { name: /^Menu/ }).click();
   await page.getByRole("option", { name: /^contact/ }).click();
   await expect(page).toHaveURL("/#contact");
-  await expect(page.getByRole("heading", { name: "let's talk" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: "Let’s talk" })).toBeInViewport();
   await expect(page.locator("#contact")).toBeFocused();
 });
 
@@ -236,13 +266,13 @@ test("the section nav marks where you are", async ({ page, isMobile }) => {
 test("the terminal runs commands and recalls them", async ({ page }) => {
   await page.goto("/");
   const input = page.getByRole("textbox", { name: "Terminal command" });
-  await input.fill("theme paper");
+  await input.fill("theme pink");
   await input.press("Enter");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
-  await expect(page.getByRole("log")).toContainText("theme set to paper");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "pink");
+  await expect(page.getByRole("log")).toContainText("theme set to pink");
   await input.fill("open work");
   await input.press("ArrowUp");
-  await expect(input).toHaveValue("theme paper");
+  await expect(input).toHaveValue("theme pink");
   await input.press("ArrowDown");
   await expect(input).toHaveValue("open work");
 });
@@ -250,10 +280,86 @@ test("the terminal runs commands and recalls them", async ({ page }) => {
 test("a chosen theme survives a reload", async ({ page }) => {
   await page.goto("/");
   await openMenuByKeyboard(page);
-  await page.getByRole("combobox").fill("theme terminal");
+  await page.getByRole("combobox").fill("theme carbon");
   await page.getByRole("combobox").press("Enter");
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "terminal");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "carbon");
+});
+
+test("the badge swings when dragged and settles again", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the drag needs a mouse here");
+  await page.goto("/");
+  const portrait = page.getByRole("img", { name: "Brian Pham" });
+  await expect(portrait).toBeVisible();
+  const angle = () =>
+    page.locator(".badge").evaluate((badge) => Number.parseFloat(getComputedStyle(badge).rotate));
+  const resting = await angle();
+
+  // Let the entrance finish, so the pointer lands on the badge.
+  await page.locator(".badge").evaluate((badge) => Promise.all(badge.getAnimations().map((a) => a.finished)));
+  const box = (await portrait.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x - 120, box.y + box.height / 2, { steps: 8 });
+  await expect.poll(angle).toBeGreaterThan(resting + 10);
+
+  await page.mouse.move(box.x + box.width + 200, box.y + box.height / 2, { steps: 8 });
+  await expect.poll(angle).toBeLessThan(resting - 10);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow, "while it hangs over the edge").toBeLessThanOrEqual(0);
+
+  await page.mouse.up();
+  await expect.poll(angle, { timeout: 10_000 }).toBeCloseTo(resting, 0);
+});
+
+test("a theme swatch changes the theme and marks itself", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones pick a theme from the menu");
+  await page.goto("/");
+  const swatch = page.getByRole("button", { name: "carbon theme" });
+  await swatch.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "carbon");
+  await expect(swatch).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("html")).not.toHaveClass(/peeling/);
+});
+
+test("a theme peels off, unless motion is reduced", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones pick a theme from the menu");
+  await page.addInitScript(() => {
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = (update) => {
+      document.documentElement.dataset.peels = String(Number(document.documentElement.dataset.peels ?? 0) + 1);
+      return start(update);
+    };
+  });
+  await page.goto("/");
+  const html = page.locator("html");
+
+  // Two choices in a row: the first must not end the second early.
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>('[aria-label="pink theme"]')!.click();
+    document.querySelector<HTMLButtonElement>('[aria-label="carbon theme"]')!.click();
+  });
+  await expect(html).toHaveAttribute("data-theme", "carbon");
+  await expect(html).not.toHaveClass(/peeling/);
+  await expect(html).toHaveAttribute("data-peels", "2");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.getByRole("button", { name: "canary theme" }).click();
+  await expect(html).toHaveAttribute("data-theme", "canary");
+  await expect(html).toHaveAttribute("data-peels", "2");
+});
+
+test("the page prints in black, without the parts only a screen needs", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "carbon"));
+  await page.goto("/");
+  await page.emulateMedia({ media: "print" });
+  const ink = (locator: Locator) => locator.evaluate((element) => getComputedStyle(element).color);
+  expect(await ink(page.locator("#work .text-stamp").first())).toBe("rgb(0, 0, 0)");
+  expect(await ink(page.locator("#top .btn-accent"))).toBe("rgb(0, 0, 0)");
+  await expect(page.getByRole("banner")).toBeHidden();
+  await expect(page.getByText("Skip to content")).toBeHidden();
 });
 
 test("analytics loads only after consent, and the choice can be reopened", async ({ page }) => {

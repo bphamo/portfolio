@@ -9,7 +9,7 @@ export type Action =
 
 export type Command = { label: string; group: string; action: Action };
 
-export const SECTIONS = ["about", "work", "stack", "reading", "contact"] as const;
+export const SECTIONS = ["work", "about", "stack", "reading", "contact"] as const;
 
 /** Lowercase without accents, so "resume" finds "Résumé". */
 export const fold = (text: string) =>

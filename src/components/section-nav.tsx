@@ -42,7 +42,7 @@ export default function SectionNav() {
             <SectionLink
               href={`/#${id}`}
               aria-current={current === id ? "true" : undefined}
-              className="flex min-h-11 items-center border-b-2 border-transparent px-2.5 text-dim transition-colors duration-150 hover:text-fg aria-[current]:border-accent aria-[current]:text-fg"
+              className="flex min-h-10 items-center rounded-lg px-2.5 font-semibold capitalize transition-colors duration-150 hover:bg-surface aria-[current]:bg-fg aria-[current]:text-bg forced-colors:aria-[current]:underline"
             >
               {id}
             </SectionLink>

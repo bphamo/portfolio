@@ -1,12 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { readTheme, setTheme, subscribeToTheme, THEMES, type Theme } from "@/lib/theme";
+import { peelToTheme, readTheme, subscribeToTheme, THEMES, type Theme } from "@/lib/theme";
 
 const SWATCHES: Record<Theme, string> = {
-  dark: "bg-[#0d0c0a]",
-  paper: "bg-[#efece5]",
-  terminal: "bg-[#a6ff86]",
+  canary: "bg-canary",
+  pink: "bg-pink",
+  carbon: "bg-ink",
 };
 
 export default function ThemeSwitch() {
@@ -21,11 +21,11 @@ export default function ThemeSwitch() {
           title={theme}
           aria-label={`${theme} theme`}
           aria-pressed={current === theme}
-          onClick={() => setTheme(theme)}
-          className="group grid size-8 place-items-center"
+          onClick={() => peelToTheme(theme)}
+          className="group grid h-11 w-8 place-items-center"
         >
           <span
-            className={`size-3.5 border border-edge outline-offset-3 outline-accent group-aria-pressed:outline-2 ${SWATCHES[theme]}`}
+            className={`size-5 rounded-full border-2 border-line outline-offset-2 outline-fg transition-transform duration-150 ease-out group-active:scale-90 group-aria-pressed:outline-2 ${SWATCHES[theme]}`}
           />
         </button>
       ))}

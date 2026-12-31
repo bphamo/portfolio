@@ -78,9 +78,9 @@ export default function CommandPalette() {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
       onClose={() => search("")}
-      className="palette mx-auto mt-[12dvh] w-[min(36rem,calc(100vw-1.5rem))] border border-edge bg-bg text-fg"
+      className="palette mx-auto mt-[12dvh] w-[min(36rem,calc(100vw-1.5rem))] box overflow-hidden bg-surface text-fg"
     >
-      <div className="flex items-center border-b border-line">
+      <div className="flex items-center border-b-[2.5px] border-line">
         <input
           type="text"
           role="combobox"
@@ -89,8 +89,8 @@ export default function CommandPalette() {
           aria-expanded="true"
           aria-controls={LIST_ID}
           aria-activedescendant={results.length > 0 ? optionId(selected) : undefined}
-          className="h-14 min-w-0 flex-1 bg-transparent px-5 font-mono text-base outline-none placeholder:text-dim"
-          placeholder="try contact, resume or paper"
+          className="h-14 min-w-0 flex-1 bg-transparent px-5 text-lg outline-none placeholder:text-dim"
+          placeholder="Try contact, resume or carbon"
           autoComplete="off"
           spellCheck={false}
           value={query}
@@ -99,10 +99,10 @@ export default function CommandPalette() {
         />
         <button
           type="button"
-          className="h-14 px-5 font-mono text-sm text-dim hover:text-fg"
+          className="h-14 px-5 font-semibold hover:bg-fg hover:text-bg"
           onClick={() => getDialog()?.close()}
         >
-          close
+          Close
         </button>
       </div>
       <ul
@@ -120,10 +120,10 @@ export default function CommandPalette() {
             aria-selected={index === selected}
             onPointerMove={() => setSelected(index)}
             onClick={() => run(command)}
-            className="flex min-h-11 cursor-pointer items-center justify-between gap-4 px-5 aria-selected:bg-accent aria-selected:text-on-accent"
+            className="flex min-h-11 cursor-pointer items-center justify-between gap-4 px-5 font-semibold aria-selected:bg-fg aria-selected:text-bg forced-colors:aria-selected:outline-2 forced-colors:aria-selected:-outline-offset-2"
           >
-            {command.label}
-            <span className="font-mono text-sm">{command.group}</span>
+            <span className="first-letter:uppercase">{command.label}</span>
+            <span className="font-normal first-letter:uppercase">{command.group}</span>
           </li>
         ))}
       </ul>

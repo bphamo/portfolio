@@ -1,40 +1,87 @@
 @import "tailwindcss";
 
+/*
+ * Carbonless copy paper: each copy of a form is its own colour, and carbon
+ * paper is the dark one. A section is a sheet (data-tone) and follows the
+ * theme. A card is a loose copy (data-paper) and keeps its colour.
+ */
+:root {
+  --ink: #201a5c;
+  --canary: #ffe45c;
+  --pink: #ffb3d3;
+  --blue: #a9d2ff;
+  --green: #a8ebc0;
+
+  /* The copy on top of the pile, and the one that stands out against it. */
+  --top: var(--canary);
+  --second: var(--pink);
+}
+
+[data-theme="pink"] {
+  --top: var(--pink);
+  --second: var(--canary);
+}
+
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #0d0c0a;
-  --surface: #16140f;
-  --fg: #ece8de;
-  --dim: #a8a291;
-  --line: #2e2a23;
-  --edge: #77705f;
-  --accent: oklch(67% 0.18 30);
-  --on-accent: #15130f;
-}
-
-[data-theme="paper"] {
+[data-tone],
+[data-paper] {
   color-scheme: light;
-  --bg: #efece5;
-  --surface: #e6e2d8;
-  --fg: #15130f;
-  --dim: #59554a;
-  --line: #1a1814;
-  --edge: #1a1814;
-  --accent: oklch(50% 0.185 29);
-  --on-accent: #faf8f3;
+  --bg: var(--top);
+  --fg: var(--ink);
+  --dim: #453e80;
+  --line: var(--ink);
+  --surface: #fff;
+  --accent: var(--ink);
+  --on-accent: #fff;
+  --stamp: #a3004a;
 }
 
-[data-theme="terminal"] {
+[data-tone="second"] {
+  --bg: var(--second);
+}
+
+[data-tone="white"],
+[data-paper="white"] {
+  --bg: #fff;
+}
+
+[data-tone="blue"],
+[data-paper="blue"] {
+  --bg: var(--blue);
+}
+
+[data-tone="green"],
+[data-paper="green"] {
+  --bg: var(--green);
+}
+
+[data-tone="canary"],
+[data-paper="canary"] {
+  --bg: var(--canary);
+}
+
+[data-tone="pink"],
+[data-paper="pink"] {
+  --bg: var(--pink);
+}
+
+[data-theme="carbon"],
+[data-theme="carbon"] [data-tone],
+[data-tone="carbon"] {
   color-scheme: dark;
-  --bg: #0a0d0a;
-  --surface: #0f140f;
-  --fg: #b6f0a8;
-  --dim: #80b174;
-  --line: #1f2f1e;
-  --edge: #5b8a52;
-  --accent: #a6ff86;
-  --on-accent: #0a0d0a;
+  --bg: #17123f;
+  --fg: #f4f1ff;
+  --dim: #bcb5ee;
+  --line: #6c63bd;
+  --surface: #261f63;
+  --accent: var(--canary);
+  --on-accent: var(--ink);
+  --stamp: var(--pink);
+}
+
+[data-theme="carbon"] [data-tone="white"],
+[data-theme="carbon"] [data-tone="green"] {
+  --bg: #1f1953;
 }
 
 @theme inline {
@@ -44,14 +91,19 @@
   --color-fg: var(--fg);
   --color-dim: var(--dim);
   --color-line: var(--line);
-  --color-edge: var(--edge);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
+  --color-stamp: var(--stamp);
+  --color-ink: var(--ink);
+  --color-canary: var(--canary);
+  --color-pink: var(--pink);
+  --color-green: var(--green);
 
-  --font-sans: var(--font-atkinson), ui-sans-serif, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --font-sans: var(--font-text), ui-sans-serif, sans-serif;
+  --font-display: var(--font-big), ui-sans-serif, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @layer base {
@@ -63,14 +115,21 @@
   body {
     background: var(--bg);
     color: var(--fg);
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    font-size: 1.125rem;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+  }
+
+  [data-tone],
+  [data-paper] {
+    background-color: var(--bg);
+    color: var(--fg);
   }
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4 {
     text-wrap: balance;
   }
 
@@ -80,13 +139,18 @@
     text-wrap: pretty;
   }
 
+  a,
+  button {
+    touch-action: manipulation;
+  }
+
   ::selection {
-    background: var(--accent);
-    color: var(--on-accent);
+    background: var(--fg);
+    color: var(--bg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
+    outline: 3px solid var(--fg);
     outline-offset: 3px;
   }
 
@@ -98,65 +162,72 @@
 @utility wrap {
   margin-inline: auto;
   width: 100%;
-  max-width: 82rem;
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  max-width: 86rem;
+  padding-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
 
-/*
- * "full-stack engineer." and "govtech / healthcare" are both 20 characters, so
- * in a monospace face each fills the line. An advance is 0.6em minus 0.04em of
- * tracking. Narrow screens wrap at the spaces, where the longest line is 10.
- */
-@utility headline {
-  font-family: var(--font-mono);
-  font-size: calc(100cqi / 5.7);
-  font-weight: 500;
-  letter-spacing: -0.04em;
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  word-spacing: 0.04em;
   line-height: 1;
-  text-wrap: wrap;
-
-  @media (width >= 40rem) {
-    font-size: calc(100cqi / 11.3);
-  }
 }
 
 /* The email address is 25 characters. */
 @utility headline-email {
-  font-family: var(--font-mono);
-  font-size: calc(100cqi / 14.3);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1.2;
+  font-size: calc(100cqi / 14.8);
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 
-@utility display {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
+/* The holes a sheet was torn along, in its own colour. */
+@utility sheet {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -0.5rem 0 auto;
+    height: 1rem;
+    background: radial-gradient(circle, var(--bg) 0.375rem, transparent 0.4rem) center / 1.5rem 1rem;
+    pointer-events: none;
+  }
+}
+
+@utility box {
+  border: 2.5px solid var(--line);
+  border-radius: 0.875rem;
 }
 
 @utility btn {
   display: inline-flex;
-  min-height: 2.75rem;
+  min-height: 3rem;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border: 1px solid var(--edge);
-  padding-inline: 1.125rem;
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
+  border: 2.5px solid var(--line);
+  border-radius: 0.625rem;
+  background: var(--surface);
+  color: var(--fg);
+  padding-inline: 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
   transition:
-    background-color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out),
-    color 150ms var(--ease-out);
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 160ms var(--ease-out);
 
-  &:hover,
   &:active {
-    background: var(--fg);
-    border-color: var(--fg);
-    color: var(--bg);
+    transform: scale(0.97);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--fg);
+      color: var(--bg);
+    }
   }
 }
 
@@ -164,27 +235,112 @@
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--surface);
+      color: var(--fg);
+    }
+  }
 }
 
 @utility link {
   text-decoration: underline;
-  text-decoration-color: var(--edge);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
-  transition: text-decoration-color 150ms var(--ease-out);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness 150ms ease;
 
   &:hover {
-    text-decoration-color: var(--accent);
+    text-decoration-thickness: 4px;
   }
 }
 
-.palette::backdrop {
-  background: rgb(0 0 0 / 55%);
+@utility stamp {
+  display: inline-block;
+  border: 3px solid var(--stamp);
+  border-radius: 0.625rem;
+  color: var(--stamp);
+  font-weight: 700;
+  line-height: 1.1;
 }
+
+/*
+ * Two more copies under a card, which has to be a child: an element can't sit
+ * in front of its own pseudo-elements. Pointing at it fans them out.
+ */
+@utility copies {
+  position: relative;
+  isolation: isolate;
+  transition: transform 260ms var(--ease-out);
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 2.5px solid var(--ink);
+    border-radius: 0.875rem;
+    transition: transform 260ms var(--ease-out);
+  }
+
+  &::before {
+    background: #fff;
+    transform: translate(10px, 10px);
+  }
+
+  &::after {
+    background: var(--copy, var(--canary));
+    transform: translate(5px, 5px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .copies {
+    transform: translate(-4px, -4px);
+
+    &::after {
+      transform: translate(12px, 10px) rotate(0.6deg);
+    }
+
+    &::before {
+      transform: translate(24px, 20px) rotate(1.4deg);
+    }
+  }
+}
+
+/* ── Staff badge ─────────────────────────────────────────────────────────── */
+
+.badge {
+  --rest: 3deg;
+  rotate: var(--swing, var(--rest));
+  transform-origin: top center;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+/* ── Motion ──────────────────────────────────────────────────────────────── */
 
 ::view-transition-group(.morph) {
   animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* A new theme pulls the top sheet up and off the pile. */
+.peeling::view-transition-old(root) {
+  z-index: 1;
+  animation: peel 550ms cubic-bezier(0.77, 0, 0.175, 1) both;
+  mix-blend-mode: normal;
+}
+
+.peeling::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -192,41 +348,59 @@
     scroll-behavior: smooth;
   }
 
+  .badge {
+    animation: clip-on 1900ms backwards;
+  }
+
   .boot-line {
-    animation: boot 1ms linear backwards;
+    animation: appear 1ms linear backwards;
   }
 
   .banner-in {
-    animation: rise 250ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation: rise 250ms var(--ease-out) backwards;
   }
 
-  .palette[open] {
-    animation: rise 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  .stamp-in {
+    animation: thunk 220ms var(--ease-out) backwards;
   }
 
   @supports (animation-timeline: view()) {
-    .rule-draw::before {
-      animation: draw linear both;
+    .tick {
+      stroke-dasharray: 1;
+      animation: tick linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 60%;
+      animation-range: entry 60% cover 30%;
     }
   }
 }
 
-.rule-draw {
-  position: relative;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 1px;
-    background: var(--line);
-    transform-origin: left;
+@keyframes clip-on {
+  0% {
+    transform: translateY(-70%) rotate(-16deg);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  26% {
+    transform: rotate(9deg);
+    animation-timing-function: ease-in-out;
+  }
+  48% {
+    transform: rotate(-5deg);
+    animation-timing-function: ease-in-out;
+  }
+  68% {
+    transform: rotate(2.4deg);
+    animation-timing-function: ease-in-out;
+  }
+  85% {
+    transform: rotate(-0.9deg);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
   }
 }
 
-@keyframes boot {
+@keyframes appear {
   from {
     opacity: 0;
   }
@@ -239,9 +413,22 @@
   }
 }
 
-@keyframes draw {
+@keyframes thunk {
   from {
-    transform: scaleX(0);
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+@keyframes tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes peel {
+  to {
+    transform: translateY(-100%);
   }
 }
 
@@ -254,23 +441,33 @@
 }
 
 @media print {
-  :root {
-    --bg: #fff;
-    --surface: #fff;
-    --fg: #000;
-    --dim: #333;
-    --line: #999;
-    --edge: #999;
-    --accent: #000;
+  :root,
+  [data-tone],
+  [data-paper] {
+    --bg: #fff !important;
+    --surface: #fff !important;
+    --fg: #000 !important;
+    --dim: #333 !important;
+    --line: #999 !important;
+    --stamp: #000 !important;
+    --accent: #fff !important;
+    --on-accent: #000 !important;
+  }
+
+  .btn {
+    border-color: var(--line);
+  }
+
+  /* Or the paper shows colours halfway through a fade. */
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
   }
 
   body {
     font-size: 10.5pt;
-  }
-
-  .btn-accent {
-    background: none;
-    color: var(--fg);
   }
 
   h2,

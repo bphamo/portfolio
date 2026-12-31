@@ -19,6 +19,11 @@ Your work history, skills, links and contact cards live in [`src/config/index.ts
 - `metrics` are the large figures on a project page. Each number must also appear in that project's bullets, or a test fails.
 - A job shows up through its `projects`, so give each job at least one.
 - `stackGroups` lists the tech section. Each entry must match a tag on at least one project.
+- The portrait is `src/assets/brian.webp`, cut out of its background. `brian-share.jpg` is the same picture for link previews. Replace both together.
+
+## Design
+
+The site looks like carbonless copy paper, the coloured triplicate forms that offices run on. Each section is a sheet with a torn edge (`data-tone`), and each card is a loose copy (`data-paper`). The three themes are the copy on top: canary, pink or carbon.
 
 ## Structure
 

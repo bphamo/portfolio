@@ -18,10 +18,10 @@ export default function PaletteTrigger() {
         event.currentTarget.focus({ preventScroll: true });
         openPalette();
       }}
-      className="btn group noscript:hidden min-h-9 px-3 max-md:min-h-11"
+      className="btn noscript:hidden min-h-11 px-3 text-base"
     >
-      menu
-      <kbd className="hidden font-mono text-dim group-hover:text-bg md:inline">{apple ? "⌘K" : "Ctrl K"}</kbd>
+      Menu
+      <kbd className="hidden font-sans font-normal lg:inline">{apple ? "⌘K" : "Ctrl K"}</kbd>
     </button>
   );
 }

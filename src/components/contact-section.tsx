@@ -1,60 +1,64 @@
+import ContactActions from "@/components/contact-actions";
 import CopyEmail from "@/components/copy-email";
+import SectionLink from "@/components/section-link";
 import { config } from "@/config";
-import { emailLink, mailto } from "@/lib/actions";
+import { mailto } from "@/lib/actions";
+
+function Address() {
+  return (
+    <div className="@container min-w-0 grow basis-0 max-lg:basis-full">
+      <a
+        href={mailto}
+        className="display headline-email block underline decoration-[0.06em] underline-offset-[0.14em] transition-[text-decoration-thickness] duration-150 hover:decoration-[0.12em]"
+      >
+        {config.contactEmail}
+      </a>
+      <CopyEmail />
+    </div>
+  );
+}
 
 export default function ContactSection() {
   return (
-    <section id="contact" aria-labelledby="contact-title" tabIndex={-1} className="wrap outline-none">
-      <div className="rule-draw py-16 lg:py-28">
-        <h2 id="contact-title" className="display text-3xl sm:text-4xl">
-          <span aria-hidden="true" className="mr-3 align-[0.5em] text-[0.45em] text-accent">
-            05
-          </span>
-          let&apos;s talk
+    <section
+      id="contact"
+      data-tone="top"
+      aria-labelledby="contact-title"
+      tabIndex={-1}
+      className="sheet outline-none"
+    >
+      <div className="wrap py-14 lg:py-24">
+        <h2 id="contact-title" className="display text-5xl sm:text-7xl lg:text-8xl">
+          Let’s talk
         </h2>
+        <p className="mt-4 flex flex-wrap gap-x-5 lg:hidden">
+          <SectionLink href="/#students" className="link inline-flex min-h-11 items-center font-semibold">
+            I’m a student
+          </SectionLink>
+          <SectionLink href="/#peers" className="link inline-flex min-h-11 items-center font-semibold">
+            We’ve worked together
+          </SectionLink>
+        </p>
 
-        <ul className="mt-10 grid border-y border-line max-lg:divide-y lg:grid-cols-3 lg:divide-x divide-line">
-          {config.contactRoutes.map(({ id, audience, pitch, actions }) => (
+        <ul className="mt-5 grid gap-6 lg:mt-12 lg:grid-cols-2">
+          {config.contactRoutes.map(({ id, audience, pitch, paper, actions, note }, index) => (
             <li
               key={id}
               id={id}
               tabIndex={-1}
-              className="flex flex-col items-start py-8 outline-none lg:px-8 lg:first:pl-0 lg:last:pr-0"
+              data-paper={paper}
+              className={`box flex flex-wrap gap-x-14 gap-y-7 p-6 outline-none sm:p-8 ${index === 0 ? "lg:col-span-2" : ""}`}
             >
-              <h3 className="text-xl font-bold">{audience}</h3>
-              <p className="mt-2 mb-6 max-w-[46ch] text-dim">{pitch}</p>
-              <div className="mt-auto flex flex-wrap gap-3">
-                {actions.map((action) =>
-                  "email" in action ? (
-                    <a key={action.label} className="btn" href={emailLink(action.email)}>
-                      {action.label}
-                    </a>
-                  ) : (
-                    <a
-                      key={action.label}
-                      className="btn"
-                      href={action.href}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {action.label}
-                    </a>
-                  ),
-                )}
+              <div className="lg:max-w-[34rem]">
+                <h3 className="display text-3xl sm:text-4xl">{audience}</h3>
+                <p className="mt-3 mb-5 max-w-[46ch]">{pitch}</p>
+                <ContactActions actions={actions} />
+                {note && <p className="mt-5 max-w-[46ch] text-base text-dim">{note}</p>}
               </div>
+              {index === 0 && <Address />}
             </li>
           ))}
         </ul>
-
-        <div className="@container mt-14 lg:mt-20">
-          <a
-            href={mailto}
-            className="headline-email block underline decoration-edge decoration-1 underline-offset-[0.2em] transition-colors duration-150 hover:text-accent hover:decoration-accent"
-          >
-            {config.contactEmail}
-          </a>
-        </div>
-        <CopyEmail />
       </div>
     </section>
   );

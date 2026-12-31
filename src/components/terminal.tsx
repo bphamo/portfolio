@@ -62,21 +62,16 @@ export default function Terminal() {
   };
 
   return (
-    <div className="flex h-88 flex-col border border-line bg-surface font-mono text-sm">
-      <div className="flex items-center gap-3 border-b border-line px-4 py-2.5 text-dim">
-        <span aria-hidden="true" className="flex gap-1.5">
-          <i className="size-2 bg-accent" />
-          <i className="size-2 bg-line" />
-          <i className="size-2 bg-line" />
-        </span>
-        ~/brian
-      </div>
+    <div className="box mt-16 flex h-88 flex-col overflow-hidden bg-surface font-mono text-base">
+      <p className="border-b-[2.5px] border-line px-5 py-3 font-sans noscript:hidden">
+        Prefer typing? You can get around the site from here.
+      </p>
       <div
         ref={logRef}
         role="log"
         aria-label="Terminal output"
         tabIndex={0}
-        className="flex-1 overflow-y-auto px-4 py-3 leading-7"
+        className="flex-1 overflow-y-auto px-5 py-4 leading-7"
       >
         {lines.map(({ kind, text }, index) => (
           <div
@@ -85,7 +80,7 @@ export default function Terminal() {
             style={index < BOOT.length ? { animationDelay: `${index * BOOT_STEP_MS}ms` } : undefined}
           >
             {kind === "input" && (
-              <span aria-hidden="true" className="text-accent">
+              <span aria-hidden="true" className="text-stamp">
                 ${" "}
               </span>
             )}
@@ -95,14 +90,14 @@ export default function Terminal() {
       </div>
       <form
         onSubmit={submit}
-        className="flex items-center gap-2 border-t border-line px-4 noscript:hidden"
+        className="flex items-center gap-2 border-t-[2.5px] border-line px-5 noscript:hidden"
       >
-        <span aria-hidden="true" className="text-accent">
+        <span aria-hidden="true" className="text-stamp">
           $
         </span>
         <input
           aria-label="Terminal command"
-          className="h-11 min-w-0 flex-1 bg-transparent text-base caret-accent outline-none placeholder:text-dim sm:text-sm"
+          className="h-13 min-w-0 flex-1 bg-transparent caret-stamp outline-none placeholder:text-dim"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={recallHistory}

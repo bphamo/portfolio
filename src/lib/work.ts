@@ -1,6 +1,9 @@
-import { config, type Experience, type Project } from "@/config";
+import { config, type Experience, type Paper, type Project } from "@/config";
 
-export type CaseStudy = { slug: string; project: Project; role: Experience };
+export type CaseStudy = { slug: string; project: Project; role: Experience; paper: Paper };
+
+/** Neighbours in the list never share a colour. */
+const PAPERS: Paper[] = ["blue", "pink", "green", "canary"];
 
 /** Employment first, side projects last. */
 export const roles: Experience[] = [
@@ -8,11 +11,13 @@ export const roles: Experience[] = [
   ...config.projects.filter((role) => role.isPersonalProject),
 ];
 
-export const caseStudies: CaseStudy[] = roles.flatMap((role) =>
-  (role.projects ?? []).flatMap((project) =>
-    project.slug ? [{ slug: project.slug, project, role }] : [],
-  ),
-);
+export const caseStudies: CaseStudy[] = roles
+  .flatMap((role) =>
+    (role.projects ?? []).flatMap((project) =>
+      project.slug ? [{ slug: project.slug, project, role }] : [],
+    ),
+  )
+  .map((study, index) => ({ ...study, paper: PAPERS[index % PAPERS.length] }));
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
   return caseStudies.find((study) => study.slug === slug);
@@ -28,6 +33,10 @@ export function projectsUsing(tech: string): Project[] {
     .flatMap((role) => role.projects ?? [])
     .filter((project) => project.tags?.includes(tech));
 }
+
+/** The client leads: "For ICBC, through CGI". */
+export const placeOf = ({ clients, shortName, company }: Experience): string | undefined =>
+  clients ? `For ${clients}, through ${shortName ?? company}` : company;
 
 const ROLE_TYPES: Record<Experience["type"], string> = {
   fulltime: "full-time",

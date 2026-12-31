@@ -55,6 +55,7 @@ test("the first screen has the title, the employer, the stack and a way to get i
     intro.getByText("Works with"),
     intro.getByRole("link", { name: "Email me" }),
     intro.getByRole("link", { name: "Résumé" }),
+    intro.getByRole("link", { name: "Ask me how I got hired" }),
   ]) {
     await expect(part).toBeInViewport({ ratio: 1 });
   }
@@ -128,6 +129,9 @@ test("a project opens from the home page, leads to the next one, and back", asyn
   await page.getByRole("link", { name: "MEDIS Platform" }).click();
   await expect(page).toHaveURL("/work/medis-platform");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("MEDIS Platform");
+  await page.getByRole("link", { name: "All work", exact: true }).click();
+  await expect(page).toHaveURL("/#work");
+  await page.goBack();
   const more = page.getByRole("navigation", { name: "More projects" });
   await more.getByRole("link", { name: "AMS Operational Support" }).click();
   await expect(page).toHaveURL("/work/ams-operational-support");
@@ -154,7 +158,9 @@ test("every visitor has a direct way to get in touch", async ({ page }) => {
   await page.goto("/");
   const contact = page.getByRole("region", { name: "Contact" });
   await expect(contact.getByRole("link", { name: /@/ })).toHaveAttribute("href", /^mailto:.+subject=Some%20work/);
-  await expect(contact.getByRole("link", { name: "Ask me how" })).toHaveAttribute("href", /^mailto:.+subject=Question/);
+  await expect(contact.getByRole("link", { name: "résumé (PDF)" })).toHaveAttribute("href", /format=pdf$/);
+  await expect(contact.getByRole("link", { name: "co-op project" })).toHaveAttribute("href", "/work/workbc-extranet");
+  await expect(contact.getByRole("link", { name: "Send that question" })).toHaveAttribute("href", /^mailto:.+subject=Question/);
   await expect(contact.getByRole("link", { name: "Find me on LinkedIn" })).toHaveAttribute("href", /linkedin\.com/);
 
   await page.goto("/work/medis-platform");

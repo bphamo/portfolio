@@ -59,6 +59,11 @@ export default async function WorkPage({ params }: Props) {
         <Badge className="max-beside:hidden beside:-top-15" />
         <article>
           <header id="top">
+            <p className="-mt-2 text-base print:hidden">
+              <Link className="link inline-block py-2" href="/#work">
+                All work
+              </Link>
+            </p>
             <h1>{project.title}</h1>
             <p className="mt-2 text-xl leading-normal">{project.description}</p>
             {project.metrics && (
@@ -91,7 +96,7 @@ export default async function WorkPage({ params }: Props) {
         <h2 className="section-title">Contact</h2>
         <p className="mt-4">
           Working on something like this?{" "}
-          <a className="link" href={emailLink({ subject })}>
+          <a className="link inline-block" href={emailLink({ subject })}>
             Email me about this
           </a>{" "}
           or{" "}

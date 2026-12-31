@@ -33,6 +33,8 @@ export interface ContactRoute {
   audience: string;
   pitch?: string;
   action: ContactAction;
+  /** Finishes the sentence "or see my …". */
+  seeMy?: { label: string; href: string };
 }
 
 export interface Education {
@@ -196,15 +198,16 @@ export const config: Config = {
     "agentic-development-platform",
     "application-support-harness",
     "agentic-analytics-platform",
-    "code-fests",
     "medis-platform",
+    "ams-operational-support",
+    "code-fests",
   ],
   contactEmail: "nguyenphamswork@gmail.com",
 
   hero: {
     tagline: "Solutions architect for cloud and AI engineering",
     subtitle:
-      "Over 4 years in public-sector software. I propose, design and deliver modernization: the architecture, the AI agents that speed it up, the harness that keeps people in charge of them, and the team that builds it.",
+      "Over 4 years in public-sector software, from developer to architect. I propose, design and deliver modernization. I also build AI agents, and the harness that keeps people in charge of them.",
     backgroundImage: "/hero.png",
     resume: RESUME_PDF,
   },
@@ -266,7 +269,7 @@ export const config: Config = {
     },
     {
       title: "Solutions Architect",
-      officialTitle: "System Architect",
+      officialTitle: "Consultant",
       company: "CGI Information Systems and Management Consultants",
       shortName: "CGI",
       clients: "ICBC and other public-sector clients",
@@ -337,8 +340,8 @@ export const config: Config = {
         {
           title: "Application Support Harness",
           slug: "application-support-harness",
-          oneLiner: "AI agents keep public-sector applications up to date, with package updates and code fixes.",
-          metrics: [{ value: "1,000+", label: "fixes applied a month" }],
+          oneLiner: "AI agents keep public-sector applications secure and up to date, with a person approving what matters.",
+          metrics: [{ value: "1,000+", label: "updates and fixes a month" }],
           subtitle: "Solutions Architect",
           description:
             "AI agents apply over 1,000 package updates and code fixes a month inside a harness, with a person approving what matters, to keep public-sector applications secure and up to date.",
@@ -386,10 +389,10 @@ export const config: Config = {
         {
           title: "MEDIS Platform",
           slug: "medis-platform",
-          oneLiner: "Financial reporting for the Ministry of Health.",
+          oneLiner: "Modernized financial reporting for the Ministry of Health.",
           client: "Ministry of Health",
           metrics: [
-            { value: "2 h", label: "of daily data entry removed" },
+            { value: "2 h", label: "less data entry a day" },
           ],
           subtitle: "Full Stack Developer",
           description:
@@ -412,6 +415,8 @@ export const config: Config = {
         {
           title: "AMS Operational Support",
           slug: "ams-operational-support",
+          oneLiner: "Kept the Ministry of Health’s applications running, within their service level agreement (SLA).",
+          status: "SLA met",
           client: "Ministry of Health",
           subtitle: "Platform Developer",
           description:
@@ -732,18 +737,21 @@ export const config: Config = {
           body: "Hi Brian,\n\nThe work:\nThe problem behind it:\nThe team:\n\n",
         },
       },
+      seeMy: { label: "résumé (PDF)", href: RESUME_PDF },
     },
     {
       audience: "Student or in co-op?",
-      pitch: "I got hired full-time while still in school.",
+      pitch:
+        "I got hired full-time while still in school. One line is plenty, such as “What was on your résumé before your first co-op?”",
       action: {
-        label: "Ask me how",
+        label: "Send that question",
         email: {
           subject: "Question from a student",
           body: "Hi Brian,\n\nI'm studying:\nMy question: What was on your résumé before your first co-op?\n\n",
         },
       },
+      seeMy: { label: "co-op project", href: "/work/workbc-extranet" },
     },
-    { audience: "Worked together?", action: { label: "Find me on LinkedIn", href: LINKEDIN } },
+    { audience: "Worked together, or might soon?", pitch: "Let’s compare notes.", action: { label: "Find me on LinkedIn", href: LINKEDIN } },
   ],
 };

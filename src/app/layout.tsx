@@ -10,7 +10,7 @@ const big = Radio_Canada_Big({ subsets: ["latin"], weight: "700", variable: "--f
 const text = Radio_Canada({ subsets: ["latin"], variable: "--font-text" });
 
 const title = `${config.name} Pham, ${config.jobTitle.toLowerCase()}`;
-const description = `${config.jobTitle} in ${config.location}, proposing, designing and delivering modernization, cloud APIs and AI agents for public services and healthcare.`;
+const description = `${config.jobTitle} in ${config.location}. Cloud modernization, APIs and AI engineering for public services and healthcare, from proposal to delivery.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(config.siteUrl),

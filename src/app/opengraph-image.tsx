@@ -36,7 +36,7 @@ export default async function OpenGraphImage() {
         <div style={{ fontFamily: "Big", fontSize: 60, letterSpacing: "-0.04em", lineHeight: 1 }}>
           {config.hero.title}
         </div>
-        <div style={{ fontFamily: "Big", fontSize: 88, letterSpacing: "-0.045em", lineHeight: 0.98, marginTop: 20 }}>
+        <div style={{ fontFamily: "Big", fontSize: 80, letterSpacing: "-0.045em", lineHeight: 0.98, marginTop: 20 }}>
           {config.hero.tagline}
         </div>
         <div style={{ fontSize: 30, marginTop: 36 }}>{`${config.location}, ${config.availability}`}</div>

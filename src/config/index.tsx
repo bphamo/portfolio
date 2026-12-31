@@ -207,7 +207,7 @@ export type Config = {
 // ─── Configuration ────────────────────────────────────────────────────────────
 
 const RESUME_PDF =
-  "https://docs.google.com/document/d/1uXtLNF9XO179JgKtf-DW1aIVjaSL3cYI/export?format=pdf";
+  "https://docs.google.com/document/d/1qj4EhG42piCUoxsSuMbtL-u8RW4Q9pyy/export?format=pdf";
 const LINKEDIN = "https://www.linkedin.com/in/dinhnguyenpham/";
 
 export const config: Config = {
@@ -217,20 +217,20 @@ export const config: Config = {
   siteUrl: "https://dinhnguyenpham.vercel.app",
   location: "Victoria, BC",
   availability: "currently hired at CGI",
-  coreStack: ["AI agents", "API design", ".NET", "Azure", "AWS", "Microsoft Fabric", "Terraform", "OpenShift", "TypeScript"],
+  coreStack: ["Harness engineering", "LLMs (Claude, OpenAI)", "API design", ".NET", "Azure", "AWS", "Microsoft Fabric", "Terraform", "OpenShift", "TypeScript"],
   photo: portrait,
   now: [
     "Modernizing a system for the cloud",
-    "Building an agentic analytics platform",
+    "Building an AI analytics platform",
     "Side quest: indie SaaS",
   ],
   contactEmail: "nguyenphamswork@gmail.com",
 
   hero: {
     title: "Hi, I’m Brian!",
-    tagline: "Solutions architect for cloud and\u00a0AI.",
+    tagline: "Solutions architect for cloud and AI engineering.",
     subtitle:
-      "Over 4 years in public-sector software. I propose, design and deliver modernization: the architecture, the AI agents that speed it up, and the team that builds it.",
+      "Over 4 years in public-sector software. I propose, design and deliver modernization: the architecture, the AI agents that speed it up, the harness that keeps people in charge of them, and the team that builds it.",
     proof: ["agentic-development-platform", "application-support-harness", "icbc-modernization"],
     backgroundImage: "/hero.png",
     resume: RESUME_PDF,
@@ -298,7 +298,7 @@ export const config: Config = {
       shortName: "CGI",
       clients: "ICBC and other public-sector clients",
       description:
-        "I lead the architecture of modernization work for ICBC, and build agentic platforms for public-sector clients.",
+        "I lead the architecture of modernization work for ICBC, and engineer AI harnesses and platforms for public-sector clients.",
       startDate: "Jan 2026",
       endDate: "Present",
       type: "fulltime",
@@ -329,18 +329,19 @@ export const config: Config = {
           metrics: [{ value: "~60%", label: "less effort per story" }],
           subtitle: "Solutions Architect",
           description:
-            "AI agents that draft requirements, user stories, code and tests, with a person approving. They cut my team’s effort per story by around 60%.",
+            "AI agents draft requirements, user stories, code and tests inside a harness, with a person approving. That cut my team’s effort per story by around 60%.",
           bullets: [
-            "Built AI agents with my team that draft requirements, user stories, code and test cases",
-            "Chose a person in the loop over agents that act with no approval: they act within limits, and improve from every decision people make",
-            "Aimed them at fewer errors, less manual work, and letting people do what wasn’t possible before AI",
-            "Set the rules for what an agent must do, and where a person has to decide: it supports people, and doesn’t replace them",
+            "Built an AI agent harness with my team, where agents draft requirements, user stories, code and test cases",
+            "Created agents, sub-agents and skills for development and QA, and built them into the harness",
+            "Chose a person in the loop over agents that act with no approval: mine act within limits, and improve from every decision people make",
+            "Aimed the harness at fewer errors, less manual work, and letting people do what wasn’t possible before AI",
+            "Designed the guardrails: what an agent must do, and where a person has to decide. They support people, and don’t replace them",
             "Built a QA harness that drafts test cases, compares the results, and files defects with suggested fixes",
             "Designed a documentation harness that keeps refining documents from the comments people leave in them",
             "Trained my team of 20 to use it, and cut the effort per story by around 60%, compared with doing the same work by hand",
             "What we bring to other clients is the framework itself, now being adopted as an enterprise platform",
           ],
-          tags: ["AI agents", "Human in the loop", "Test automation"],
+          tags: ["Harness engineering", "AI agents", "Human in the loop", "Test automation"],
         },
         {
           title: "Agentic Analytics Platform",
@@ -349,12 +350,12 @@ export const config: Config = {
           description:
             "Ask a question about your data, and get an answer that knows what your business terms mean.",
           bullets: [
-            "Building an agentic analytics platform that connects to an organization’s data and uses its semantic model to answer questions and raise alerts",
+            "Building an AI platform that connects to an organization’s data and uses its semantic model to answer questions and raise alerts",
             "Building an automatic ontology layer, so the answers use the organization’s own business terms",
             "Working in Microsoft Fabric, with data agents, semantic models and a lakehouse",
             "Extending the same harness into an AIOps platform",
           ],
-          tags: ["AI agents", "Microsoft Fabric", "Fabric data agents", "Semantic models", "Lakehouse", "AIOps"],
+          tags: ["AI engineering", "Microsoft Fabric", "Fabric data agents", "Semantic models", "Lakehouse", "AIOps"],
         },
         {
           title: "Application Support Harness",
@@ -362,13 +363,13 @@ export const config: Config = {
           metrics: [{ value: "1,000+", label: "fixes applied a month" }],
           subtitle: "Solutions Architect",
           description:
-            "Agents that apply over 1,000 package updates and code fixes a month, with a person approving what matters, to keep public-sector applications secure and up to date.",
+            "AI agents apply over 1,000 package updates and code fixes a month inside a harness, with a person approving what matters, to keep public-sector applications secure and up to date.",
           bullets: [
-            "Built an operational support (AMS) harness for public-sector applications that applies over 1,000 routine fixes a month: package updates, and automated code changes that resolve vulnerabilities",
+            "Built an AI agent harness for operational support (AMS). It applies over 1,000 routine fixes a month to public-sector applications: package updates, and automated code changes that resolve vulnerabilities",
             "Kept a person in the loop to approve what matters",
             "Added portfolio management across the applications it supports",
           ],
-          tags: ["AI agents", "Vulnerability management"],
+          tags: ["Harness engineering", "AI agents", "Vulnerability management"],
         },
         {
           title: "Code Fests and RFPs",
@@ -617,8 +618,8 @@ export const config: Config = {
       evidence: ["icbc-modernization"],
     },
     {
-      title: "AI agents",
-      description: "Fewer errors, less manual work, and people doing what wasn’t possible before AI. A person approves what matters, and the agents learn from every decision.",
+      title: "AI engineering",
+      description: "I build the harness around AI agents: the rules they follow, the checks on their work, and the points where a person decides. The aim is fewer errors, less manual work, and people doing what wasn’t possible before AI.",
       evidence: ["agentic-development-platform", "agentic-analytics-platform", "application-support-harness"],
     },
     {
@@ -730,8 +731,12 @@ export const config: Config = {
 
   stackGroups: [
     {
-      title: "Architecture and AI",
-      items: ["AI agents", "Human in the loop", "API design", "Security design", "Microsoft Foundry"],
+      title: "AI engineering",
+      items: ["Harness engineering", "AI agents", "Human in the loop", "LLMs (Claude, OpenAI)", "RAG", "LLM evals", "Microsoft Foundry"],
+    },
+    {
+      title: "Architecture and analytics",
+      items: ["API design", "Security design", "Microsoft Fabric", "Fabric data agents", "Semantic models", "Lakehouse"],
     },
     {
       title: "Cloud and platform",
@@ -742,10 +747,6 @@ export const config: Config = {
       items: [".NET 10", "ASP.NET Core Web API", "Minimal APIs", "Node.js", "Express.js", "PostgreSQL", "FastAPI", "Laravel"],
     },
     {
-      title: "Analytics",
-      items: ["Microsoft Fabric", "Fabric data agents", "Semantic models", "Lakehouse"],
-    },
-    {
       title: "Interface",
       items: ["TypeScript", "React", "Next.js", "Vue.js", "React Native", "Tailwind CSS"],
     },
@@ -754,7 +755,7 @@ export const config: Config = {
       items: ["Playwright", "Jest", "GitHub Actions", "Jenkins", "Sysdig"],
     },
   ],
-  alsoUse: [".NET", ".NET 10", "ASP.NET Core Web API", "Minimal APIs", "Azure", "Microsoft Foundry", "Vault", "Sysdig"],
+  alsoUse: [".NET", ".NET 10", "ASP.NET Core Web API", "Minimal APIs", "Azure", "LLMs (Claude, OpenAI)", "RAG", "LLM evals", "Microsoft Foundry", "Vault", "Sysdig"],
   // ── Reading ───────────────────────────────────────────────────────────────
 
   reading: {
@@ -838,7 +839,7 @@ export const config: Config = {
       id: "peers",
       audience: "We’ve worked together, or should",
       pitch:
-        "LinkedIn is the easiest place to stay in touch, or to compare notes on modernization, AI agents and govtech.",
+        "LinkedIn is the easiest place to stay in touch, or to compare notes on modernization, AI engineering and govtech.",
       paper: "green",
       actions: [{ label: "Connect on LinkedIn", href: LINKEDIN }],
     },

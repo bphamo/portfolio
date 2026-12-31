@@ -101,7 +101,7 @@ export default function HeroSection() {
         <div className="pt-8 sm:pt-12 lg:pt-8">
           <h1 className="display">
             <span className="block text-[clamp(1.75rem,7.6vw,3rem)] lg:text-6xl">{config.hero.title}</span>{" "}
-            <span className="mt-3 block text-[clamp(2rem,9.2vw,4rem)] lg:mt-4 lg:text-[clamp(4rem,6.2vw,5.6rem)] lg:leading-[0.95]">
+            <span className="mt-3 block text-[clamp(2rem,9.2vw,4rem)] lg:mt-4 lg:text-[clamp(3.25rem,5.2vw,4.85rem)] lg:leading-[0.98]">
               {config.hero.tagline}
             </span>
           </h1>

@@ -181,7 +181,7 @@ export type Config = {
 // ─── Configuration ────────────────────────────────────────────────────────────
 
 const RESUME_PDF =
-  "https://docs.google.com/document/d/1qj4EhG42piCUoxsSuMbtL-u8RW4Q9pyy/export?format=pdf";
+  "https://docs.google.com/document/d/1csukmK9wivHlZ0tOoS-Hg5WyhvRokCsASGLspqnuTLo/export?format=pdf";
 const LINKEDIN = "https://www.linkedin.com/in/dinhnguyenpham/";
 
 export const config: Config = {

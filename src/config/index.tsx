@@ -15,6 +15,7 @@ export type SocialLink = {
 
 export type SocialLinks = {
   github: SocialLink;
+  githubOrg: SocialLink;
   linkedin: SocialLink;
 };
 
@@ -239,6 +240,10 @@ export const config: Config = {
     github: {
       url: "https://github.com/npham49",
       ariaLabel: "GitHub",
+    },
+    githubOrg: {
+      url: "https://github.com/bphamo",
+      ariaLabel: "GitHub org",
     },
     linkedin: {
       url: LINKEDIN,

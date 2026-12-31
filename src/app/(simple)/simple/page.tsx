@@ -32,6 +32,11 @@ export default function SimplePage() {
               GitHub
             </a>
           </li>
+          <li>
+            <a className="link" href={config.social.githubOrg.url}>
+              GitHub org
+            </a>
+          </li>
           {config.hero.resume && (
             <li className="print:hidden">
               <a className="link" href={config.hero.resume}>

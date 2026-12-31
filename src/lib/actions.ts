@@ -45,6 +45,7 @@ export const commands: Command[] = [
     : []),
   { label: "LinkedIn", group: "contact", action: { type: "external", href: config.social.linkedin.url } },
   { label: "GitHub", group: "link", action: { type: "external", href: config.social.github.url } },
+  { label: "GitHub org", group: "link", action: { type: "external", href: config.social.githubOrg.url } },
   { label: "Plain version", group: "link", action: { type: "navigate", href: "/simple" } },
   ...THEMES.map((theme): Command => ({
     label: `Theme: ${theme}`,

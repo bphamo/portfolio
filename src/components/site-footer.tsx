@@ -14,6 +14,11 @@ export default function SiteFooter() {
             </a>
           </li>
           <li>
+            <a className="link" href={config.social.githubOrg.url} target="_blank" rel="noreferrer">
+              GitHub org
+            </a>
+          </li>
+          <li>
             <a className="link" href={config.social.linkedin.url} target="_blank" rel="noreferrer">
               LinkedIn
             </a>

@@ -64,6 +64,13 @@ describe("filterCommands", () => {
     expect(filterCommands(query).map(({ label }) => label)).toEqual(["Résumé (PDF)"]);
   });
 
+  it("lists the personal GitHub account and the org separately", () => {
+    expect(filterCommands("github").map(({ action }) => action)).toEqual([
+      { type: "external", href: "https://github.com/npham49" },
+      { type: "external", href: "https://github.com/bphamo" },
+    ]);
+  });
+
   it("has unique labels, which the list uses as keys", () => {
     expect(new Set(commands.map(({ label }) => label)).size).toBe(commands.length);
   });

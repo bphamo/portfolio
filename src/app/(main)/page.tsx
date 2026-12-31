@@ -29,7 +29,7 @@ const person = {
     "@type": "CollegeOrUniversity",
     name: school,
   })),
-  sameAs: [config.social.github.url, config.social.linkedin.url],
+  sameAs: [config.social.github.url, config.social.githubOrg.url, config.social.linkedin.url],
 };
 
 export default function Home() {
